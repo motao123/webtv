@@ -6,6 +6,7 @@ import android.content.pm.ApplicationInfo;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
+import android.content.res.Resources;
 import android.net.Uri;
 import android.os.Build;
 import android.os.LocaleList;
@@ -386,6 +387,20 @@ public class Setting {
         String value = DisplaySettings.normalizeLanguage(language);
         Prefers.put("language", value);
         applyLanguage(value);
+        updateAppLocale(value);
+    }
+
+    // Activities are recreated on language change, but ResUtil and other callers read
+    // the Application context, whose locale is fixed at process start. Without this,
+    // home labels resolved through ResUtil stay in the old language until the process
+    // dies — which on a TV "restart" from the launcher never happens.
+    private static void updateAppLocale(String language) {
+        Resources res = App.get().getResources();
+        Configuration config = new Configuration(res.getConfiguration());
+        Locale locale = Locale.forLanguageTag(language);
+        config.setLocale(locale);
+        config.setLocales(new LocaleList(locale));
+        res.updateConfiguration(config, res.getDisplayMetrics());
     }
 
     public static int getLanguageIndex() {
