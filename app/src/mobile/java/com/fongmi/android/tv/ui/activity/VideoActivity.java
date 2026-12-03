@@ -168,6 +168,11 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
     private String playHealthKey;
     private long detailStartTime;
     private long playerStartTime;
+    // A configuration change recreates this activity while the ViewModel keeps its last results,
+    // so both LiveData observers replay before the playback service is bound again. Acting on a
+    // replayed result then dereferences a null service, so hold it until onServiceConnected().
+    private Result mPendingDetail;
+    private Result mPendingPlayer;
     private boolean pendingLutImport;
 
     private final ActivityResultLauncher<Intent> mLutDir = registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
@@ -348,9 +353,20 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
     protected void onServiceConnected() {
         player().setDanmakuController(mBinding.exo.getDanmakuController());
         player().applyDanmakuState();
+        applyHistorySpeed();
         checkDanmakuImg();
         checkLand();
         checkId();
+        if (mPendingDetail != null) {
+            Result result = mPendingDetail;
+            mPendingDetail = null;
+            setDetail(result);
+        }
+        if (mPendingPlayer != null) {
+            Result result = mPendingPlayer;
+            mPendingPlayer = null;
+            setPlayer(result);
+        }
     }
 
     @Override
@@ -677,6 +693,11 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
         long cost = System.currentTimeMillis() - detailStartTime;
         SpiderDebug.log("video-flow", "detail finish cost=%dms empty=%s msg=%s", cost, result.getList().isEmpty(), result.getMsg());
         recordDetailHealth(result, cost);
+        if (service() == null) {
+            mPendingDetail = result;
+            SpiderDebug.log("video-flow", "detail pending service key=%s id=%s", getKey(), getId());
+            return;
+        }
         mBinding.swipeLayout.setRefreshing(false);
         if (result.getList().isEmpty()) setEmpty(result.hasMsg());
         else setDetail(result.getVod());
@@ -781,6 +802,11 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
     private void setPlayer(Result result) {
         if (isFinishing() || isDestroyed()) return;
         SpiderDebug.log("video-flow", "player finish cost=%dms useParse=%s multi=%s msg=%s", System.currentTimeMillis() - playerStartTime, result.shouldUseParse(), result.getUrl().isMulti(), result.getMsg());
+        if (service() == null) {
+            mPendingPlayer = result;
+            SpiderDebug.log("video-flow", "player pending service key=%s id=%s", getKey(), getId());
+            return;
+        }
         mQualityAdapter.addAll(result);
         setUseParse(result.shouldUseParse());
         mBinding.swipeLayout.setRefreshing(false);
@@ -1585,6 +1611,10 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
 
     private void applyHistorySpeed() {
         if (mHistory == null) return;
+        // checkHistory() can run before the service is bound: on a configuration change the detail
+        // LiveData replays its last value while the activity restarts. player() would dereference
+        // a null service, which used to crash the app. Apply the stored speed once connected.
+        if (service() == null) return;
         mBinding.control.action.speed.setText(player().setSpeed(mHistory.getSpeed()));
     }
 

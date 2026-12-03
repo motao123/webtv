@@ -350,6 +350,7 @@ public class VideoActivity extends PlaybackActivity implements CustomKeyDownVod.
         player().setDanmakuController(mBinding.exo.getDanmakuController());
         player().applyDanmakuState();
         mBinding.control.action.danmaku.setSelected(DanmakuSetting.isEnabled());
+        applyHistorySpeed();
         if (!detailRequested) checkId();
         if (mPendingDetail != null) {
             Result result = mPendingDetail;
@@ -1630,6 +1631,9 @@ public class VideoActivity extends PlaybackActivity implements CustomKeyDownVod.
 
     private void applyHistorySpeed() {
         if (mHistory == null) return;
+        // A configuration change recreates this activity, and the detail LiveData replays its last
+        // value before the service is bound again — player() would dereference a null service.
+        if (service() == null) return;
         mBinding.control.action.speed.setText(player().setSpeed(mHistory.getSpeed()));
     }
 
