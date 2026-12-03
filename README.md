@@ -11,13 +11,10 @@
 [![Release](https://img.shields.io/github/v/release/motao123/webtv?style=flat-square&label=release&color=0f766e)](https://github.com/motao123/webtv/releases)
 [![CI](https://img.shields.io/github/actions/workflow/status/motao123/webtv/ci.yml?style=flat-square&label=CI&branch=main)](https://github.com/motao123/webtv/actions/workflows/ci.yml)
 [![License](https://img.shields.io/github/license/motao123/webtv?style=flat-square&label=license&color=0f766e)](LICENSE.md)
-[![Stars](https://img.shields.io/github/stars/motao123/webtv?style=flat-square&label=stars&color=444444)](https://github.com/motao123/webtv/stargazers)
-[![Last commit](https://img.shields.io/github/last-commit/motao123/webtv?style=flat-square&label=last%20commit)](https://github.com/motao123/webtv/commits/main)
-[![Android](https://img.shields.io/badge/Android-7.0%2B-3ddc84?style=flat-square&logo=android&logoColor=white)](#下载与安装)
-[![Android TV](https://img.shields.io/badge/Android%20TV-Leanback-4285f4?style=flat-square&logo=android&logoColor=white)](#下载与安装)
+[![Stars](https://img.shields.io/github/stars/motao123/webtv?style=flat-square&label=stars&color=444444)](#star-增长曲线)
+[![Android](https://img.shields.io/badge/Android-7.0%2B-3ddc84?style=flat-square&logo=android&logoColor=white)](#安装与运行方式)
+[![Android TV](https://img.shields.io/badge/Android%20TV-Leanback-4285f4?style=flat-square&logo=android&logoColor=white)](#安装与运行方式)
 [![Java](https://img.shields.io/badge/Java-21-ed8b00?style=flat-square&logo=openjdk&logoColor=white)](#技术栈)
-
-<img src="https://skillicons.dev/icons?i=java,gradle,android,python,js,go,git,github,githubactions,linux,nginx,bash" alt="Tech stack" />
 
 </div>
 
@@ -25,27 +22,27 @@
 
 ## 目录
 
-| 板块 | 内容 |
-| :-- | :-- |
-| [**项目简介**](#项目简介) | 定位、边界、适合谁 |
-| [**界面预览**](#界面预览) | 真机截图 |
-| [**核心能力**](#核心能力) | 播放 / 配置 / WebHome / 安全 / 发布 |
-| [**下载与安装**](#下载与安装) | 10 个安装包与选型 |
-| [**快速上手**](#快速上手) | 三步跑起来 |
-| [**使用示例**](#使用示例) | 配置、WebHome SDK、局域网、遥控、更新 |
-| [**架构概览**](#架构概览) | 分层与主链路 |
-| [**工程结构**](#工程结构) | 目录与模块职责 |
-| [**技术栈**](#技术栈) | 选型与版本 |
-| [**构建与开发**](#构建与开发) | 环境、命令、变体矩阵、CI |
-| [**常见问题**](#常见问题) | 高频疑问速查 |
-| [**贡献指南**](#贡献指南) | 如何提交改动 |
-| [**开源协议**](#开源协议) | GPL-3.0 与合规声明 |
+| # | 板块 | 内容 |
+| :-- | :-- | :-- |
+| 01 | [项目简介](#项目简介) | 定位、能力边界、适合谁 |
+| 02 | [界面预览](#界面预览) | 真机截图 |
+| 03 | [主要功能](#主要功能) | 播放、配置同步、WebHome、安全、更新 |
+| 04 | [安装与运行方式](#安装与运行方式) | 装 APK / 源码构建 / 首次启动 |
+| 05 | [使用说明](#使用说明) | 导入配置、播放、同步、遥控、更新 |
+| 06 | [Star 增长曲线](#star-增长曲线) | 指标含义、数据来源、统计口径、趋势 |
+| 07 | [架构概览](#架构概览) | 分层与主链路 |
+| 08 | [工程结构](#工程结构) | 目录与模块职责 |
+| 09 | [技术栈](#技术栈) | 选型与版本 |
+| 10 | [构建与开发](#构建与开发) | 命令、变体矩阵、CI / 发版 |
+| 11 | [常见问题](#常见问题) | 高频疑问速查 |
+| 12 | [贡献指南](#贡献指南) | 如何提交改动 |
+| 13 | [开源协议](#开源协议) | GPL-3.0 与合规声明 |
 
 ---
 
 ## 项目简介
 
-**WebHomeTV** 是基于 **FongMi / CatVod** 生态增强维护的 Android 影音播放器壳子，包名 `com.fongmi.android.tv`。同一套代码同时产出**手机端**与**电视端**，内容完全由用户自带。
+**WebHomeTV** 是基于 **FongMi / CatVod** 生态增强维护的 Android 影音播放器壳子，包名 `com.fongmi.android.tv`。同一套代码同时产出**手机端**（mobile）与**电视端**（leanback）安装包，内容完全由用户自带。
 
 它解决的问题很具体：**让「自带配置」这件事更容易**——导入更稳、管理更清楚、多设备之间能迁移。
 
@@ -69,6 +66,14 @@
 
 **适合谁**：已有自己的 TVBox / FongMi / CatVod 配置源；想在电视端用 WebHome 自定义首页；想把手机与电视的配置和进度同步起来；想把播放器壳子与内容源彻底分离。
 
+| 项目 | 值 |
+| :-- | :-- |
+| 最低系统 | Android 7.0（API 24） |
+| 目标 / 编译 SDK | 37 |
+| 开发语言 | Java 21 |
+| 开源协议 | GPL-3.0 |
+| 唯一可写源 | GitHub `motao123/webtv` |
+
 ---
 
 ## 界面预览
@@ -83,7 +88,7 @@
 
 ---
 
-## 核心能力
+## 主要功能
 
 ### 播放与内核
 
@@ -143,17 +148,19 @@
 
 ---
 
-## 下载与安装
+## 安装与运行方式
 
-最新版本 **v5.17.11** · 一次发版产出 **10 个安装包**（手机 / 电视 × 完整 / 精简 × 三种架构）。
+### 方式 A · 直接安装发行包（推荐）
 
-<table>
-<tr><th align="left">下载渠道</th><th align="left">地址</th></tr>
-<tr><td>GitHub Releases（主）</td><td><a href="https://github.com/motao123/webtv/releases">github.com/motao123/webtv/releases</a></td></tr>
-<tr><td>项目主页</td><td><a href="https://motao123.github.io/webtv/">motao123.github.io/webtv</a></td></tr>
-<tr><td>CNB 源码镜像（代码 · 评审）</td><td><a href="https://cnb.cool/code_free/webtv-coding">cnb.cool/code_free/webtv-coding</a></td></tr>
-<tr><td>CNB APK 镜像（产物 · 宝塔拉取源）</td><td><a href="https://cnb.cool/code_free/webtv">cnb.cool/code_free/webtv</a></td></tr>
-</table>
+最新版本 **v5.17.11** · 一次发版产出 **10 个安装包**（手机 / 电视 × 完整 / 精简 × 架构）。
+
+| 下载渠道 | 地址 |
+| :-- | :-- |
+| GitHub Releases（主） | <https://github.com/motao123/webtv/releases> |
+| 项目主页（下载页） | <https://motao123.github.io/webtv/> |
+| 自建镜像 | <https://pan.imotao.com/file/apk/> |
+| CNB 源码镜像（代码 · 评审） | <https://cnb.cool/code_free/webtv-coding> |
+| CNB APK 镜像（产物 · 宝塔拉取源） | <https://cnb.cool/code_free/webtv> |
 
 | 设备 | 完整版 | 精简版 |
 | :-- | :-- | :-- |
@@ -169,17 +176,69 @@
 **选型建议**
 
 - **不确定 CPU 架构** → 选对应设备的 `universal`。
-- **存储紧张 / 只要基础播放** → 选 `lite`：去掉 MPV 内核（约 37MB）与 Python 运行时（约 21MB），体积约为完整版一半。
+- **存储紧张 / 只要基础播放** → 选 `lite`：去掉 MPV 内核（约 37 MB）与 Python 运行时（约 21 MB），体积约为完整版一半。
 - **需要 Python 类型直播源**（央视频、央视官网、广东广电官方解析等）→ **必须用完整版**。
 
-> 精简版与完整版包名相同，可互相覆盖安装；应用内更新按 `*-lite-*.json` 独立清单分发，不会跨形态"升级"。
+> 精简版与完整版包名相同，可互相覆盖安装；应用内更新按 `*-lite-*.json` 独立清单分发，不会跨形态「升级」。
+
+安装：下载 APK → 在设备上允许「安装未知来源应用」→ 打开 APK 完成安装。**Android 7.0（API 24）及以上**。
+
+### 方式 B · 从源码构建并运行（开发者）
+
+**环境要求**
+
+| 依赖 | 版本 |
+| :-- | :-- |
+| JDK | **21**（`gradle/gradle-daemon-jvm.properties` 已声明工具链 21） |
+| Android SDK | `platforms;android-37.0`、`build-tools;37.0.0` |
+| Python（宿主机） | **3.10**，仅编译 Chaquopy Python 源码时需要 |
+| Gradle | 使用仓库内置 `gradlew`，无需单独安装 |
+
+Release 构建必须提供签名，否则配置阶段直接中止：
+
+```properties
+# local.properties（不入库）
+sdk.dir=/path/to/Android/Sdk
+storeFile=/absolute/path/to/release.keystore
+keyAlias=your_key_alias
+storePassword=your_store_password
+```
+
+```bash
+# 克隆
+git clone https://github.com/motao123/webtv.git && cd webtv
+
+# 编译 + 单测（与 CI 一致）
+./gradlew :app:compileMobileFullArm64_v8aDebugJavaWithJavac \
+          :app:compileLeanbackFullArm64_v8aDebugJavaWithJavac \
+          :catvod:compileDebugJavaWithJavac
+./gradlew :app:testMobileFullArm64_v8aDebugUnitTest
+
+# 打一个可安装的包
+./gradlew :app:assembleMobileFullArm64_v8aDebug
+
+# 安装到 USB 连接的设备
+adb install -r app/build/outputs/apk/mobileFullArm64_v8a/debug/*.apk
+```
+
+产物路径：`app/build/outputs/apk/<变体>/<buildType>/<包名>.apk`。Debug 包可覆盖安装同签名的调试包；**调试包与发行包签名不同**，切换时注意数据备份。完整变体矩阵与发版命令见 [构建与开发](#构建与开发)。
+
+### 首次启动
+
+1. 打开 App，在**设置**中填入你自己的配置 URL，或选择本地配置文件 / 局域网同步导入。
+2. 首次启动会弹出「**远程依赖确认**」——这是 App 请求你确认加载配置中的远程 jar，属于安全机制。**只信任你自己配置来源的内容**。
+3. 返回首页，开始浏览、搜索、收藏、播放。
+
+> App 不内置任何影视内容，未导入配置时首页为空属正常现象。
 
 ---
 
-## 快速上手
+## 使用说明
+
+### 三步上手
 
 ```text
-① 下载对应 APK 安装          Android 7.0（API 24）及以上
+① 安装对应 APK                Android 7.0（API 24）及以上
 ② 设置 → 填入你的配置 URL     或选择本地配置文件 / 局域网同步导入
 ③ 开始浏览、搜索、收藏、播放
 ```
@@ -188,16 +247,47 @@
 
 ```text
 设置 → 增强功能      网盘检测 · 管理页面 · WebHome 扩展 · 登录态学习 · 一键同步 · 调试日志
+设置 → 播放设置      播放器内核 · 解码 · 倍速 · 字幕 · 弹幕
 设置 → 版本检查      应用内更新
 ```
 
-> **首次启动会弹出「远程依赖确认」**——这是 App 请求你确认加载配置中的远程 jar，属于安全机制。**只信任你自己配置来源的内容**。
+### 导入配置与配置管理
 
----
+- 支持 **URL / 本地文件 / assets / 局域网同步** 四种来源；导入前预检，失败不会覆盖当前配置。
+- 「配置管理」可查看当前与历史配置、来源类型、最后使用时间；删除前会提示关联影响。
+- 配置保存在 Room 数据库（`databases/tv` 的 `Config` 表），不是 SharedPreferences。
 
-## 使用示例
+### 播放
 
-### 例 1 · 给站点指定 WebHome 首页
+- 播放页可切换内核、倍速、字幕、音轨、缩放；进度与倍速按剧集记忆。
+- 换源 / 换集 / 解析播放后保持进度一致；直播失败会自动换源。
+- 投屏：手机端在播放页发起投屏；电视端作为 DLNA Renderer 接收。
+
+### 一键同步与局域网管理
+
+从「**设置 → 增强功能 → 管理页面**」取得地址，在同一局域网的手机或电脑浏览器中打开：
+
+- 文件管理、一键同步、调试日志、配置管理；
+- 查看播放状态与进度，发送播放 / 暂停 / 停止 / 上下集 / 循环 / 重播；
+- 远端设备需**单独配对**——发现设备 ≠ 获得控制权限。
+
+> ⚠️ 端口由 App 动态分配，**请使用 App 显示的完整地址**，不要固定假定为 9978。管理地址与配对凭据属敏感信息，请勿公开分享。
+
+### 公网遥控（自托管，可选）
+
+与局域网管理是**两套独立连接**：电视**主动连接**你部署的 HTTPS 中转服务，**不需要、也不应把本地管理端口暴露到公网**。
+
+```text
+部署中转服务（见 serverless/webtv-remote-go）
+  → 设备端填写服务地址并启用（默认关闭）
+  → 被控设备生成限时配对码
+  → 网页控制台输入配对码完成绑定
+  → 执行搜索 / 推送播放地址 / 播放控制 / 读取状态
+```
+
+连接优先 WebSocket，并提供 HTTP 轮询回退；配对码仅可用一次，不再使用时请**撤销设备授权**。
+
+### WebHome 网页首页
 
 在点播 JSON 的站点条目里加 `homePage` 字段（别名 `home_page` / `webHome` / `web_home`）。注意它**不是** `ext`——`ext` 是爬虫扩展参数。
 
@@ -215,12 +305,7 @@
 }
 ```
 
-其中 `type: 3` 表示该站点是 Spider 类型（`api` 以 `csp_` 开头）。
-
-### 例 2 · 网页调用原生能力
-
-<details>
-<summary><b>展开 <code>window.fm</code> 能力表</b></summary>
+`type: 3` 表示该站点是 Spider 类型（`api` 以 `csp_` 开头）。网页侧通过 `window.fm` 调用原生能力：
 
 | 方法 | 说明 |
 | :-- | :-- |
@@ -230,57 +315,93 @@
 | `fm.vod(siteKey, vodId, title, pic)` | 打开原生详情 / 播放链路 |
 | `fm.search(keyword, { direct })` | 调用原生搜索 |
 | `fm.openLive()` / `fm.openKeep()` / `fm.openSetting()` | 打开原生页面 |
-| `fm.history()` | 读取最近观看记录 |
-| `fm.config()` | 获取当前配置与家庭过滤状态 |
-| `fm.site()` | 获取当前站点信息 |
+| `fm.history()` / `fm.config()` / `fm.site()` | 读取最近观看、当前配置、站点信息 |
 | `fm.cache` | 本地缓存能力 |
 | `fm.back()` / `fm.reload()` | 处理返回与刷新 |
 
-</details>
-
-把网页上的一集交给 App 播放：
-
 ```js
-async function playEpisode(vodId, title, pic, episodeUrl) {
+async function playEpisode(vodId, title, pic) {
   // 推荐：走原生详情 / 播放链路，可使用换源、历史、弹幕等能力
   await window.fm.vod('mysite', vodId, title, pic);
-
-  // 也可直接播放直链
-  // await window.fm.play(episodeUrl, title);
+  // 也可直接播放直链：await window.fm.play(url, title);
 }
 ```
 
-### 例 3 · 局域网管理页
-
-从 App 的「**设置 → 增强功能 → 管理页面**」取得地址，在同一局域网的手机或电脑浏览器中打开。
-
-- 文件管理、一键同步、调试日志、配置管理
-- 查看播放状态与进度，发送播放 / 暂停 / 停止 / 上下集 / 循环 / 重播
-- 远端设备需**单独配对**——发现设备 ≠ 获得控制权限
-
-> ⚠️ 端口由 App 动态分配，**请使用 App 显示的完整地址**，不要固定假定为 9978。管理地址与配对凭据属敏感信息，请勿公开分享。
-
-### 例 4 · 公网遥控（自托管）
-
-与局域网管理是**两套独立连接**：电视**主动连接**你部署的 HTTPS 中转服务，**不需要、也不应把本地管理端口暴露到公网**。
-
-```text
-部署中转服务（见 serverless/webtv-remote-go）
-  → 设备端填写服务地址并启用（默认关闭）
-  → 被控设备生成限时配对码
-  → 网页控制台输入配对码完成绑定
-  → 执行搜索 / 推送播放地址 / 播放控制 / 读取状态
-```
-
-连接优先 WebSocket，并提供 HTTP 轮询回退；配对码仅可用一次，不再使用时请**撤销设备授权**。
-
-### 例 5 · 应用内更新
+### 应用内更新
 
 ```text
 设置 → 版本检查
 ```
 
-下载中断会保留进度并断点续传；完成后交给系统安装器，失败则导出到 Downloads 手动安装。
+下载中断会保留进度并断点续传；完成后交给系统安装器，失败则导出到 Downloads 手动安装。更新包依次经过体积、SHA-256、包名、versionCode/Name、签名指纹五重校验。
+
+---
+
+## Star 增长曲线
+
+> 章节名中的 **start** 按 **GitHub Star（仓库收藏数）** 理解。
+
+### 指标含义
+
+| 指标 | 含义 |
+| :-- | :-- |
+| 新增 Star | 某个月内新发生的 Star 事件数 |
+| 累计 Star | 截至该月末，现存 Star 按首次 Star 时间累加的总量 |
+| 观测区间 | 2026-06-09（首个 Star）～ 2026-12-02（最近一次 Star） |
+| 快照时点 | 2026-12-03（UTC+8），仓库 `stargazers_count = 232`，与下表累计值一致 |
+
+### 数据来源
+
+GitHub REST API 的 Stargazers 端点，取每条记录的 `starred_at` 字段（UTC 时间戳）：
+
+```bash
+gh api --paginate "repos/motao123/webtv/stargazers?per_page=100" \
+  -H "Accept: application/vnd.github.star+json" \
+  --jq '.[].starred_at' | sort
+```
+
+- 端点：`GET https://api.github.com/repos/motao123/webtv/stargazers`
+- 请求头：`Accept: application/vnd.github.star+json`（不加该头只返回用户列表、没有 `starred_at`）
+- 分页：`per_page=100`，本次共 232 条记录、232 个不同账号，按 `starred_at` 升序返回。
+- 汇总口径：把 `starred_at` 按 **UTC 年月**分桶计数，再逐月累加。
+- 复现：上面的命令输出全部时间戳；用 `cut -c1-7 | uniq -c` 即可得到下表「新增」列。
+
+### 统计口径
+
+1. **只统计当前仍 Star 的账号**。GitHub 该端点不返回已取消 Star 的用户，因此曲线是「现存 Star 按其原始 Star 时间累计」，**不是**历史每日真实总量——没有任何取消 Star 的负向事件。净增长与真实增长之间的差异无法从该接口还原。
+2. **取消后重新 Star** 只保留最新一次 `starred_at`，会归入重新 Star 的月份。
+3. **时间按月切分且以 UTC 为准**，不做时区换算；表格月份即 UTC 月份。
+4. **不剔除**组织账号与机器人账号；**不计入** fork 数、watch 数、issue 与下载量。
+5. **首尾月份不完整**：仓库创建于 2026-06-08，6 月自 9 日起；12 月截至 2 日。两列不可与完整月直接环比。
+6. 本表是**静态快照**，不会随 GitHub 实时变化；发版或需要刷新时按上述命令重取。
+
+### 增长趋势
+
+```mermaid
+xychart-beta
+    title "WebHomeTV 累计 Star（按 UTC 月，2026-06 ~ 2026-12）"
+    x-axis ["06", "07", "08", "09", "10", "11", "12*"]
+    y-axis "累计 Star" 0 --> 250
+    line [50, 82, 105, 135, 184, 226, 232]
+```
+
+| UTC 月份 | 新增 Star | 累计 Star | 累计趋势（满格 = 232） |
+| :-- | --: | --: | :-- |
+| 2026-06 * | 50 | 50 | ████················ |
+| 2026-07 | 32 | 82 | ███████············· |
+| 2026-08 | 23 | 105 | █████████··········· |
+| 2026-09 | 30 | 135 | ████████████········ |
+| 2026-10 | 49 | 184 | ████████████████···· |
+| 2026-11 | 42 | 226 | ███████████████████· |
+| 2026-12 * | 6 | 232 | ████████████████████ |
+
+`*` 为不完整月份。
+
+**解读**
+
+- 首个完整观测期（2026-07 ～ 2026-11，5 个完整自然月）新增 **176** 个 Star，月均 **35.2**。
+- 6 月上线当月即有 50 个 Star；7–8 月回落至 32 / 23，9 月起回升（30 → 49 → 42），**10 月为单月峰值 49**。
+- 12 月的 6 个 Star 只覆盖前 2 天，不构成趋势判断依据。
 
 ---
 
@@ -326,7 +447,7 @@ flowchart TB
 ## 工程结构
 
 ```text
-TV/
+webtv/
 ├── app/                        Android 主应用
 │   ├── src/main/               手机 / 电视共用业务逻辑（Java）
 │   │   └── java/com/fongmi/android/tv/
@@ -394,25 +515,9 @@ TV/
 
 ## 构建与开发
 
-**环境要求**
-
-| 依赖 | 版本 |
-| :-- | :-- |
-| JDK | **21**（`gradle/gradle-daemon-jvm.properties` 已声明工具链 21） |
-| Android SDK | `platforms;android-37.0`、`build-tools;37.0.0` |
-| Python（宿主机） | **3.10**，仅编译 Chaquopy Python 源码时需要 |
-| Gradle | 使用仓库内置 `gradlew`，无需单独安装 |
-
-**常用命令**
+**变体矩阵**：`mode`(mobile/leanback) × `edition`(full/lite) × `abi`(universal/arm64_v8a/armeabi_v7a)，任务名规则 `assemble` + Mode + Edition + Abi + `Release`。`lite` 不产出 `armeabi_v7a`，因此 **6 + 4 = 10 个包**。
 
 ```bash
-# 编译 + 单测（与 CI 一致）
-./gradlew :app:compileMobileFullArm64_v8aDebugJavaWithJavac \
-          :app:compileLeanbackFullArm64_v8aDebugJavaWithJavac \
-          :catvod:compileDebugJavaWithJavac
-./gradlew :app:testMobileFullArm64_v8aDebugUnitTest
-
-# 打包（末尾 Release 可换 Debug 做本地调试）
 ./gradlew :app:assembleMobileFullUniversalRelease
 ./gradlew :app:assembleMobileFullArm64_v8aRelease
 ./gradlew :app:assembleMobileFullArmeabi_v7aRelease
@@ -423,20 +528,6 @@ TV/
 ./gradlew :app:assembleMobileLiteArm64_v8aRelease
 ./gradlew :app:assembleLeanbackLiteUniversalRelease
 ./gradlew :app:assembleLeanbackLiteArm64_v8aRelease
-```
-
-产物路径：`app/build/outputs/apk/<变体>/release/<包名>.apk`
-
-**变体矩阵**：`mode`(mobile/leanback) × `edition`(full/lite) × `abi`(universal/arm64_v8a/armeabi_v7a)，任务名规则 `assemble` + Mode + Edition + Abi + `Release`。`lite` 不产出 `armeabi_v7a`，因此 **6 + 4 = 10 个包**。
-
-**签名**：Release 构建必须提供签名，否则在配置阶段直接中止。
-
-```properties
-# local.properties（不入库）
-sdk.dir=/path/to/Android/Sdk
-storeFile=/absolute/path/to/release.keystore
-keyAlias=your_key_alias
-storePassword=your_store_password
 ```
 
 **CI / 发版**
@@ -450,6 +541,8 @@ storePassword=your_store_password
 | `remote-relay.yml` | push / PR | 中转服务测试 |
 | `cnb-source-mirror.yml` | push → main / `v*` 标签 / 每日兜底 | 全分支全标签镜像到 CNB `webtv-coding`（只快进，遇到分叉显式失败） |
 | `.cnb.yml`（CNB 侧） | CNB 侧 PR / 评论 `@NPC` | PR 自动代码评审（`npc:go`）与轻量编译门禁 |
+
+> 发版前由 `scripts/bump_version.sh` 同步 README / Pages 的版本标记与下载链接，**改文案前先跑一次 `--dry-run`**，避免 preflight 失配。
 
 ---
 
@@ -471,7 +564,7 @@ v5.15.0 修复的已知问题——冷启动时若尚未拿到可用页面上下
 更新器已支持断点续传与多源切换。若仍失败，通常是网络对更新源不可达——可直接下载 APK 手动覆盖安装（同签名可覆盖，不丢数据）。
 
 **Release 构建报 `Release signing is required for release builds`？**
-缺少签名配置。按上文「签名」在 `local.properties` 填好 `storeFile` / `keyAlias` / `storePassword`。
+缺少签名配置。按上文「方式 B」在 `local.properties` 填好 `storeFile` / `keyAlias` / `storePassword`。
 
 **本地 Gradle 提示 JDK 版本不对？**
 本项目要求 **JDK 21**。若系统是 JDK 8/11/17，请让 `JAVA_HOME` 指向 JDK 21 后再执行 `gradlew`。
@@ -508,7 +601,7 @@ git push origin fix/your-topic
 
 **约定**
 
-- **提交信息**：沿用 Conventional Commits 前缀（`fix:` / `feat:` / `docs:` / `chore:` / `build:`），标题写清"为什么"。
+- **提交信息**：沿用 Conventional Commits 前缀（`fix:` / `feat:` / `docs:` / `chore:` / `build:`），标题写清「为什么」。
 - **CI 是准入门槛**：`ci.yml` 的编译与单测必须通过。本地单测可能因测试类未进 worker classpath 而误报 `ClassNotFoundException`，**以 CI 结果为准**。
 - **不要提交**：`local.properties`、keystore、`debug/` 下的调试产物（均已在 `.gitignore` 中）。
 - **改动前先看上游**：本项目是 FongMi / CatVod 的二次开发，涉及与上游行为不一致的改动，请在 PR 中说明理由。
@@ -546,7 +639,8 @@ git push origin fix/your-topic
 
 **文档** ·
 [开发套件](webhome-devkit/README.md) ·
-[更新日志](CHANGELOG.md)
+[更新日志](CHANGELOG.md) ·
+[Star 增长曲线](#star-增长曲线)
 
 <sub>基于 <a href="https://github.com/FongMi/TV">FongMi / CatVod</a> 生态二次开发</sub>
 
