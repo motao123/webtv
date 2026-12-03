@@ -147,39 +147,44 @@ public class SiteApi {
 
     private static final int PLAYER_CACHE_MAX = 200;
     private static final long PLAYER_CACHE_TTL_MS = 3 * 60 * 1000L;
-    private static final Map<String, String> PLAYER_CACHE = Collections.synchronizedMap(new LinkedHashMap<String, String>(64, 0.75f, true) {
+
+    private static final class CachedPlayer {
+
+        final String json;
+        final long at;
+
+        CachedPlayer(String json, long at) {
+            this.json = json;
+            this.at = at;
+        }
+    }
+
+    private static final Map<String, CachedPlayer> PLAYER_CACHE = Collections.synchronizedMap(new LinkedHashMap<String, CachedPlayer>(64, 0.75f, true) {
         @Override
-        protected boolean removeEldestEntry(Map.Entry<String, String> eldest) {
+        protected boolean removeEldestEntry(Map.Entry<String, CachedPlayer> eldest) {
             return size() > PLAYER_CACHE_MAX;
         }
     });
-    private static final Map<String, Long> PLAYER_CACHE_TIME = Collections.synchronizedMap(new HashMap<>());
 
     @NonNull
     public static Result playerContent(@NonNull String key, @NonNull String flag, @NonNull String id) throws Exception {
         String cacheKey = key + "|" + flag + "|" + id;
-        Long cachedAt = PLAYER_CACHE_TIME.get(cacheKey);
-        if (cachedAt != null && System.currentTimeMillis() - cachedAt < PLAYER_CACHE_TTL_MS) {
-            String cached = PLAYER_CACHE.get(cacheKey);
-            if (cached != null) {
-                try {
-                    SpiderDebug.log("player", "cache hit key=%s,flag=%s,id=%s", key, flag, id);
-                    return Result.fromJson(cached);
-                } catch (Exception e) {
-                    PLAYER_CACHE.remove(cacheKey);
-                    PLAYER_CACHE_TIME.remove(cacheKey);
-                }
+        CachedPlayer cached = PLAYER_CACHE.get(cacheKey);
+        if (cached != null && System.currentTimeMillis() - cached.at < PLAYER_CACHE_TTL_MS) {
+            Result hit = Result.fromJson(cached.json);
+            if (isUsable(hit)) {
+                SpiderDebug.log("player", "cache hit key=%s,flag=%s,id=%s", key, flag, id);
+                return hit;
             }
+            PLAYER_CACHE.remove(cacheKey);
         }
         Result result = playerContentInternal(key, flag, id);
-        try {
-            if (result != null) {
-                PLAYER_CACHE.put(cacheKey, result.toString());
-                PLAYER_CACHE_TIME.put(cacheKey, System.currentTimeMillis());
-            }
-        } catch (Exception ignored) {
-        }
+        if (isUsable(result)) PLAYER_CACHE.put(cacheKey, new CachedPlayer(result.toString(), System.currentTimeMillis()));
         return result;
+    }
+
+    private static boolean isUsable(Result result) {
+        return result != null && !result.hasMsg() && !TextUtils.isEmpty(result.getRealUrl());
     }
 
     @NonNull
