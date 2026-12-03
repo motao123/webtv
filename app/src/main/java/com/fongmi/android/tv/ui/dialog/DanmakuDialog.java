@@ -2,6 +2,7 @@ package com.fongmi.android.tv.ui.dialog;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -16,14 +17,17 @@ import androidx.viewbinding.ViewBinding;
 
 import com.fongmi.android.tv.bean.Danmaku;
 import com.fongmi.android.tv.databinding.DialogDanmakuBinding;
+import com.fongmi.android.tv.impl.DanmakuListener;
 import com.fongmi.android.tv.player.PlayerManager;
 import com.fongmi.android.tv.setting.DanmakuSetting;
 import com.fongmi.android.tv.ui.adapter.DanmakuAdapter;
 import com.fongmi.android.tv.ui.custom.SpaceItemDecoration;
 import com.fongmi.android.tv.utils.FileChooser;
+import com.fongmi.android.tv.utils.Notify;
 import com.fongmi.android.tv.R;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
-public final class DanmakuDialog extends BaseBottomSheetDialog implements DanmakuAdapter.OnClickListener {
+public final class DanmakuDialog extends BaseBottomSheetDialog implements DanmakuAdapter.OnClickListener, DanmakuListener {
 
     private final DanmakuAdapter adapter;
     private DialogDanmakuBinding binding;
@@ -60,7 +64,11 @@ public final class DanmakuDialog extends BaseBottomSheetDialog implements Danmak
         binding.recycler.addItemDecoration(new SpaceItemDecoration(1, 16));
         binding.recycler.post(() -> binding.recycler.scrollToPosition(adapter.getSelected()));
         binding.recycler.setVisibility(adapter.getItemCount() == 0 ? View.GONE : View.VISIBLE);
-        binding.search.setVisibility(player.getMetadata() == null || DanmakuSetting.getEffectiveApiUrl().isEmpty() ? View.GONE : View.VISIBLE);
+        // Keep the search action reachable even before an endpoint exists. Hiding it made
+        // "no data source configured yet" indistinguishable from "this feature does nothing",
+        // and left no way to fix it from the player. Metadata is still required: the search
+        // dialog reads the title from it.
+        binding.search.setVisibility(player.getMetadata() == null ? View.GONE : View.VISIBLE);
         updateShowIcon();
     }
 
@@ -83,8 +91,31 @@ public final class DanmakuDialog extends BaseBottomSheetDialog implements Danmak
     }
 
     private void onSearch(View view) {
+        // Danmaku cannot be produced locally: the data comes from an endpoint that answers a
+        // name/episode query. Say so instead of opening a search that can only fail.
+        if (TextUtils.isEmpty(DanmakuSetting.getEffectiveApiUrl())) {
+            new MaterialAlertDialogBuilder(requireContext())
+                    .setTitle(R.string.danmaku_api)
+                    .setMessage(R.string.danmaku_api_missing)
+                    .setPositiveButton(R.string.danmaku_api_configure, (dialog, which) -> showApiDialog())
+                    .setNegativeButton(R.string.dialog_negative, null)
+                    .show();
+            return;
+        }
         DanmakuSearchDialog.create().player(player).show(getActivity());
         dismiss();
+    }
+
+    private void showApiDialog() {
+        // Shown from this dialog, so DanmakuApiDialog hands the result back to requireParentFragment
+        // — that is this class, which is why it implements DanmakuListener.
+        DanmakuApiDialog.show(this);
+    }
+
+    @Override
+    public void setDanmakuApi(String url) {
+        DanmakuSetting.putApiUrl(url);
+        if (!TextUtils.isEmpty(url)) Notify.show(R.string.danmaku_api_saved);
     }
 
     private void onChoose(View view) {

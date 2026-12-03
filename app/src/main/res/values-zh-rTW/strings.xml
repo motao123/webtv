@@ -506,6 +506,9 @@ WebHomeTV 是播放器外殼，不內建內容源，請使用合法設定。</st
     <!-- Danmaku -->
     <string name="danmaku_load">彈幕載入</string>
     <string name="danmaku_api">搜尋接口</string>
+    <string name="danmaku_api_missing">尚未設定彈幕搜尋接口。\n\n彈幕內容不由本應用產生，需要一個依「片名 + 集數」回傳片單的搜尋接口（回傳 [{name,url}]）。多數設定會在 danmaku 欄位提供；也可以在這裡手動填寫。</string>
+    <string name="danmaku_api_configure">填寫接口</string>
+    <string name="danmaku_api_saved">已儲存，現在可以搜尋彈幕了</string>
     <string name="danmaku_auto_load">自動搜尋</string>
     <string name="danmaku_spider_first">爬蟲優先</string>
 

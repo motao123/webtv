@@ -4,6 +4,7 @@ import android.text.TextUtils;
 import android.view.View;
 import android.view.inputmethod.EditorInfo;
 
+import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentActivity;
 import androidx.viewbinding.ViewBinding;
 
@@ -27,6 +28,14 @@ public class DanmakuApiDialog extends BaseAlertDialog {
 
     public static void show(FragmentActivity activity) {
         new DanmakuApiDialog().show(activity.getSupportFragmentManager(), null);
+    }
+
+    /**
+     * Opening from a dialog means the listener is that dialog, not the activity — the danmaku
+     * panel uses this so an unconfigured endpoint can be fixed without leaving the player.
+     */
+    public static void show(Fragment fragment) {
+        new DanmakuApiDialog().show(fragment.getChildFragmentManager(), null);
     }
 
     @Override
@@ -59,7 +68,10 @@ public class DanmakuApiDialog extends BaseAlertDialog {
     }
 
     private void onPositive(View view) {
-        ((DanmakuListener) requireActivity()).setDanmakuApi(binding.text.getText().toString().trim());
+        // Two hosts are possible: the settings activity, or a dialog that opened us directly.
+        Fragment parent = getParentFragment();
+        DanmakuListener listener = parent instanceof DanmakuListener ? (DanmakuListener) parent : (DanmakuListener) requireActivity();
+        listener.setDanmakuApi(binding.text.getText().toString().trim());
         dismiss();
     }
 
