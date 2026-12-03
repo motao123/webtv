@@ -1,6 +1,6 @@
 # Changelog
 
-## 未发布 — 修复 MPV 内核在 Android 14+ 上完全无法播放
+## 5.17.10 — 修复 MPV 内核在 Android 14+ 上完全无法播放
 
 - **原生库被链接器拒绝**：mpv 的 `.so` 以资产形式随 APK 分发，运行时解压到应用私有目录再 `System.load()`。该目录天然可写，而 Android 14+ 的链接器拒绝从可写位置加载（日志：`Attempt to load writable file: .../app_mpv-libs/arm64-v8a/libc++_shared.so`），MPV 因此从未初始化成功。现在加载前清除写权限；已存在的只读副本在需要升级时先删除再写入。
 - **JNI 类被 R8 裁掉**：`com.fongmi.android.tv.player.iso.IsoSessionManager` 只由 `libplayer.so` 通过 JNI 回调，Java 侧没有调用点，release 构建中被 R8 移除，`mpv_create()` 抛 `NoClassDefFoundError`（媒体会话错误为 `MPV_LOAD_FAILED: ...IsoSessionManager`）。已补 keep 规则。debug 不混淆，所以这个缺陷只在发行版出现。
