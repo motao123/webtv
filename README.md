@@ -29,14 +29,14 @@
 | 03 | [主要功能](#主要功能) | 播放、配置同步、WebHome、安全、更新 |
 | 04 | [安装与运行方式](#安装与运行方式) | 装 APK / 源码构建 / 首次启动 |
 | 05 | [使用说明](#使用说明) | 导入配置、播放、同步、遥控、更新 |
-| 06 | [Star 增长曲线](#star-增长曲线) | 指标含义、数据来源、统计口径、趋势 |
-| 07 | [架构概览](#架构概览) | 分层与主链路 |
-| 08 | [工程结构](#工程结构) | 目录与模块职责 |
-| 09 | [技术栈](#技术栈) | 选型与版本 |
-| 10 | [构建与开发](#构建与开发) | 命令、变体矩阵、CI / 发版 |
-| 11 | [常见问题](#常见问题) | 高频疑问速查 |
-| 12 | [贡献指南](#贡献指南) | 如何提交改动 |
-| 13 | [开源协议](#开源协议) | GPL-3.0 与合规声明 |
+| 06 | [架构概览](#架构概览) | 分层与主链路 |
+| 07 | [工程结构](#工程结构) | 目录与模块职责 |
+| 08 | [技术栈](#技术栈) | 选型与版本 |
+| 09 | [构建与开发](#构建与开发) | 命令、变体矩阵、CI / 发版 |
+| 10 | [常见问题](#常见问题) | 高频疑问速查 |
+| 11 | [贡献指南](#贡献指南) | 如何提交改动 |
+| 12 | [开源协议](#开源协议) | GPL-3.0 与合规声明 |
+| 13 | [Star 增长曲线](#star-增长曲线) | Star History 实时曲线 |
 
 ---
 
@@ -337,74 +337,6 @@ async function playEpisode(vodId, title, pic) {
 
 ---
 
-## Star 增长曲线
-
-> 章节名中的 **start** 按 **GitHub Star（仓库收藏数）** 理解。
-
-### 指标含义
-
-| 指标 | 含义 |
-| :-- | :-- |
-| 新增 Star | 某个月内新发生的 Star 事件数 |
-| 累计 Star | 截至该月末，现存 Star 按首次 Star 时间累加的总量 |
-| 观测区间 | 2026-06-09（首个 Star）～ 2026-12-02（最近一次 Star） |
-| 快照时点 | 2026-12-03（UTC+8），仓库 `stargazers_count = 232`，与下表累计值一致 |
-
-### 数据来源
-
-GitHub REST API 的 Stargazers 端点，取每条记录的 `starred_at` 字段（UTC 时间戳）：
-
-```bash
-gh api --paginate "repos/motao123/webtv/stargazers?per_page=100" \
-  -H "Accept: application/vnd.github.star+json" \
-  --jq '.[].starred_at' | sort
-```
-
-- 端点：`GET https://api.github.com/repos/motao123/webtv/stargazers`
-- 请求头：`Accept: application/vnd.github.star+json`（不加该头只返回用户列表、没有 `starred_at`）
-- 分页：`per_page=100`，本次共 232 条记录、232 个不同账号，按 `starred_at` 升序返回。
-- 汇总口径：把 `starred_at` 按 **UTC 年月**分桶计数，再逐月累加。
-- 复现：上面的命令输出全部时间戳；用 `cut -c1-7 | uniq -c` 即可得到下表「新增」列。
-
-### 统计口径
-
-1. **只统计当前仍 Star 的账号**。GitHub 该端点不返回已取消 Star 的用户，因此曲线是「现存 Star 按其原始 Star 时间累计」，**不是**历史每日真实总量——没有任何取消 Star 的负向事件。净增长与真实增长之间的差异无法从该接口还原。
-2. **取消后重新 Star** 只保留最新一次 `starred_at`，会归入重新 Star 的月份。
-3. **时间按月切分且以 UTC 为准**，不做时区换算；表格月份即 UTC 月份。
-4. **不剔除**组织账号与机器人账号；**不计入** fork 数、watch 数、issue 与下载量。
-5. **首尾月份不完整**：仓库创建于 2026-06-08，6 月自 9 日起；12 月截至 2 日。两列不可与完整月直接环比。
-6. 本表是**静态快照**，不会随 GitHub 实时变化；发版或需要刷新时按上述命令重取。
-
-### 增长趋势
-
-```mermaid
-xychart-beta
-    title "WebHomeTV 累计 Star（按 UTC 月，2026-06 ~ 2026-12）"
-    x-axis ["06", "07", "08", "09", "10", "11", "12*"]
-    y-axis "累计 Star" 0 --> 250
-    line [50, 82, 105, 135, 184, 226, 232]
-```
-
-| UTC 月份 | 新增 Star | 累计 Star | 累计趋势（满格 = 232） |
-| :-- | --: | --: | :-- |
-| 2026-06 * | 50 | 50 | ████················ |
-| 2026-07 | 32 | 82 | ███████············· |
-| 2026-08 | 23 | 105 | █████████··········· |
-| 2026-09 | 30 | 135 | ████████████········ |
-| 2026-10 | 49 | 184 | ████████████████···· |
-| 2026-11 | 42 | 226 | ███████████████████· |
-| 2026-12 * | 6 | 232 | ████████████████████ |
-
-`*` 为不完整月份。
-
-**解读**
-
-- 首个完整观测期（2026-07 ～ 2026-11，5 个完整自然月）新增 **176** 个 Star，月均 **35.2**。
-- 6 月上线当月即有 50 个 Star；7–8 月回落至 32 / 23，9 月起回升（30 → 49 → 42），**10 月为单月峰值 49**。
-- 12 月的 6 个 Star 只覆盖前 2 天，不构成趋势判断依据。
-
----
-
 ## 架构概览
 
 ```mermaid
@@ -632,6 +564,18 @@ git push origin fix/your-topic
 - 迅雷网盘签名密钥内嵌于客户端，属客户端签名固有限制。
 - 直播 / 媒体源普遍使用明文 HTTP，无法全局禁用；配置源与更新服务器已强制 HTTPS。
 - Android `addJavascriptInterface` 无法按 iframe 区分信任来源，属平台限制。
+
+---
+
+## Star 增长曲线
+
+<a href="https://www.star-history.com/?repos=motao123%2Fwebtv&type=timeline&legend=bottom-right">
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=motao123/webtv&type=date&theme=dark&legend=bottom-right" />
+<source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=motao123/webtv&type=date&legend=bottom-right" />
+<img alt="Star History Chart" src="https://api.star-history.com/chart?repos=motao123/webtv&type=date&legend=bottom-right" />
+</picture>
+</a>
 
 ---
 
