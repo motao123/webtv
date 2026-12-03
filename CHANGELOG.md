@@ -1,5 +1,10 @@
 # Changelog
 
+## 5.17.6 — 修复部分直播源 mpv 内核播放中断（HLS 分片被误判为播放列表）
+
+- **mpv 内核 HLS 直播分片误判（移植自 webhtv 623b069）**：CCTV5 等动态直播端点把媒体分片放在 `*.m3u8?ts=...` 这类地址上，代理此前仅凭 MIME 类型或 `.m3u8` 后缀判定，会把本是媒体分片的请求当成嵌套播放列表去解析改写，导致直播播放中断。现在以父播放列表声明的角色为准：`#EXTINF` 后的 URI 是媒体分片（保留 Range、可预加载），`#EXT-X-STREAM-INF` 后的 URI 是 variant 播放列表，未分类 URI 仍按 MIME/后缀回退判定，行为不变。预加载缓存也不再把它已拿到的、解析过的媒体分片误当播放列表跳过。
+- 新增 `MpvHlsSegmentContentPolicy.isPlaylist` 角色感知判定，并补 4 条聚焦单测：媒体分片在响应前后均保持媒体身份、字节区间/部分分片保留角色、声明的 variant 无 URL/MIME 提示仍判为播放列表、未分类 URI 保留既有提示。改动适配本地行式播放列表改写器与 `Target` 记录，编译通过，CI 单元测试覆盖。
+
 ## 5.17.5 — 修复部分源首页空白与切换语言后首页仍英文
 
 - **JS 源首页空白（Issue #16）**：部分配置（如 qist/tvbox）的 `spider.jar` 中负责注入 `pdfh/pdfa/pd/pdfl` 解析函数的 `Function` 类，是按 FongMi 原版 `com.fongmi.quickjs` 包名编译的，而本 App 的 QuickJS wrapper 包名为 `com.whl.quickjs.wrapper`。两者不一致导致构造器匹配失败且被静默忽略，解析函数从未注入，drpy 引擎在模块加载阶段即因 `pdfh is not defined` 抛 `ReferenceError`，站点整体失效、首页空白（其他 App 的 wrapper 包名与 jar 一致故正常）。新增兼容层同时支持两种包名的 jar，并把 `pdfa/pdfl` 返回的 `Object[]` 转为 `JSArray`（wrapper JNI 不接受裸数组）；构造失败改为记日志，不再静默吞掉。
