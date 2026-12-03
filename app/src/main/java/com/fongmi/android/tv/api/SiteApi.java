@@ -166,41 +166,65 @@ public class SiteApi {
         }
     });
 
-    @NonNull
-    public static Result playerContent(@NonNull String key, @NonNull String flag, @NonNull String id) throws Exception {
-        String cacheKey = key + "|" + flag + "|" + id;
+    private static String playerCacheKey(String key, String flag, String id) {
+        return key + "|" + flag + "|" + id;
+    }
+
+    /** Replays the spider answer for this episode, or returns null when there is nothing usable. */
+    private static Result takeCachedPlayer(String key, String flag, String id) {
+        String cacheKey = playerCacheKey(key, flag, id);
         CachedPlayer cached = PLAYER_CACHE.get(cacheKey);
-        if (cached != null && System.currentTimeMillis() - cached.at < PLAYER_CACHE_TTL_MS) {
-            Result hit = Result.fromJson(cached.json);
-            if (isUsable(hit)) {
-                SpiderDebug.log("player", "cache hit key=%s,flag=%s,id=%s", key, flag, id);
-                return hit;
-            }
+        if (cached == null) return null;
+        if (System.currentTimeMillis() - cached.at >= PLAYER_CACHE_TTL_MS) {
             PLAYER_CACHE.remove(cacheKey);
+            return null;
         }
-        Result result = playerContentInternal(key, flag, id);
-        if (isUsable(result)) PLAYER_CACHE.put(cacheKey, new CachedPlayer(result.toString(), System.currentTimeMillis()));
+        Result result = Result.fromJson(cached.json);
+        if (result.hasMsg() || TextUtils.isEmpty(result.getRealUrl())) {
+            PLAYER_CACHE.remove(cacheKey);
+            return null;
+        }
+        SpiderDebug.log("player", "cache hit key=%s,flag=%s,id=%s", key, flag, id);
         return result;
     }
 
-    private static boolean isUsable(Result result) {
-        return result != null && !result.hasMsg() && !TextUtils.isEmpty(result.getRealUrl());
+    /** Stores the spider answer before {@code Source#fetch} turns it into a session-bound address. */
+    private static void putCachedPlayer(String key, String flag, String id, Result result) {
+        if (result.hasMsg() || TextUtils.isEmpty(result.getRealUrl())) return;
+        PLAYER_CACHE.put(playerCacheKey(key, flag, id), new CachedPlayer(result.toString(), System.currentTimeMillis()));
     }
 
     @NonNull
-    private static Result playerContentInternal(@NonNull String key, @NonNull String flag, @NonNull String id) throws Exception {
+    public static Result playerContent(@NonNull String key, @NonNull String flag, @NonNull String id) throws Exception {
         SpiderDebug.log("player", "key=%s,flag=%s,id=%s", key, flag, id);
         if (WebHomeInlineVodStore.KEY.equals(key)) return WebHomeInlineVodStore.player(flag, id);
         Site site = VodConfig.get().getSite(key);
+        // Stop the running extractor before anything else, as the uncached path always did: a cache
+        // hit must not leave the previous episode's extractor alive.
         Source.get().stop();
+        Result cached = takeCachedPlayer(key, flag, id);
+        if (cached != null) {
+            // The cache stops before Source#fetch, so the playable address is rebuilt per call:
+            // JianPian / Force / TVBus answer with a loopback URL that only lives as long as the
+            // local session which produced it.
+            try {
+                cached.setUrl(Source.get().fetch(cached));
+                return cached;
+            } catch (Exception e) {
+                // The replay no longer resolves: drop it and parse again rather than fail playback.
+                PLAYER_CACHE.remove(playerCacheKey(key, flag, id));
+                SpiderDebug.log("player", "cache fetch failed key=%s,flag=%s,id=%s", key, flag, id);
+            }
+        }
         if (site.getType() == 3) {
             String playerContent = site.recent().spider().playerContent(flag, id, VodConfig.get().getFlags());
             SpiderDebug.log("player", "key=%s,flag=%s,id=%s,len=%d", key, flag, id, playerContent == null ? 0 : playerContent.length());
             Result result = Result.fromJson(playerContent);
             if (result.getFlag().isEmpty()) result.setFlag(flag);
-            result.setUrl(Source.get().fetch(result));
             result.setHeader(site.getHeader());
             result.setKey(key);
+            putCachedPlayer(key, flag, id, result);
+            result.setUrl(Source.get().fetch(result));
             return result;
         } else if (site.getType() == 4) {
             ArrayMap<String, String> params = new ArrayMap<>();
@@ -210,8 +234,9 @@ public class SiteApi {
             SpiderDebug.log("player", "key=%s,flag=%s,id=%s,len=%d", key, flag, id, playerContent == null ? 0 : playerContent.length());
             Result result = Result.fromJson(playerContent);
             if (result.getFlag().isEmpty()) result.setFlag(flag);
-            result.setUrl(Source.get().fetch(result));
             result.setHeader(site.getHeader());
+            putCachedPlayer(key, flag, id, result);
+            result.setUrl(Source.get().fetch(result));
             return result;
         } else if (site.isEmpty() && "push_agent".equals(key)) {
             Result result = new Result();
