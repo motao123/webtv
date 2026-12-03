@@ -1,5 +1,12 @@
 # Changelog
 
+## 未发布 — 修复 MPV 内核在 Android 14+ 上完全无法播放
+
+- **原生库被链接器拒绝**：mpv 的 `.so` 以资产形式随 APK 分发，运行时解压到应用私有目录再 `System.load()`。该目录天然可写，而 Android 14+ 的链接器拒绝从可写位置加载（日志：`Attempt to load writable file: .../app_mpv-libs/arm64-v8a/libc++_shared.so`），MPV 因此从未初始化成功。现在加载前清除写权限；已存在的只读副本在需要升级时先删除再写入。
+- **JNI 类被 R8 裁掉**：`com.fongmi.android.tv.player.iso.IsoSessionManager` 只由 `libplayer.so` 通过 JNI 回调，Java 侧没有调用点，release 构建中被 R8 移除，`mpv_create()` 抛 `NoClassDefFoundError`（媒体会话错误为 `MPV_LOAD_FAILED: ...IsoSessionManager`）。已补 keep 规则。debug 不混淆，所以这个缺陷只在发行版出现。
+- 两者叠加后的现象正是 Issue #17 的「一播放就处于初始暂停状态」：MPV 内核初始化失败，播放从未真正开始。
+- 真机（Android 17 / arm64）验证：修复前原生库加载被拒、类缺失；修复后 MPV 内核正常播放（`state=3`，进度持续推进），EXO 回归正常。内核设置已恢复为 EXO。
+
 ## 5.17.9 — 播放中重建页面不再崩溃
 
 - **播放中切换语言 / 字号会崩溃**（真机复现）：这类变更会让播放页就地重建，而 ViewModel 仍保留着上一次的详情与播放地址，重建后 LiveData 立刻把结果回放给新界面——此时播放服务还没重新绑定，`player()` 读到空服务直接 `NullPointerException`，应用闪退。电视端早就有「服务未就绪先暂存、连接后再处理」的逻辑，手机端缺失，现已补齐（`mPendingDetail` / `mPendingPlayer`），两端行为一致。

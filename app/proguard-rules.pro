@@ -78,3 +78,9 @@
 # with an opaque NPE (issue #10). Keeping them intact also preserves the
 # generated "Missing required view with ID" error for diagnosis.
 -keep class * extends androidx.viewbinding.ViewBinding { *; }
+
+# Reached only from libplayer.so (JNI) when MPV opens an ISO/BD image. R8 sees no Java caller, so
+# without this the class is stripped or renamed: mpv_create() then throws NoClassDefFoundError,
+# the MPV kernel never initialises, and playback sits in its initial paused state (issue #17).
+# Debug builds are not minified, which is why this only failed in releases.
+-keep class com.fongmi.android.tv.player.iso.** { *; }

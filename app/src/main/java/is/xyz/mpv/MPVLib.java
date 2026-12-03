@@ -62,7 +62,15 @@ public final class MPVLib {
             File dir = new File(app.getDir("mpv-libs", Context.MODE_PRIVATE), abi);
             if (!dir.exists() && !dir.mkdirs()) throw new IOException("Unable to create " + dir);
             for (String lib : LOAD_ORDER) copyLibrary(app.getAssets(), abi, lib, dir);
-            for (String lib : LOAD_ORDER) System.load(new File(dir, System.mapLibraryName(lib)).getAbsolutePath());
+            for (String lib : LOAD_ORDER) {
+                File file = new File(dir, System.mapLibraryName(lib));
+                // Android 14+ refuses to dlopen a library the app is still able to write to, and the
+                // private lib dir is writable by design ("Attempt to load writable file"). Clear the
+                // write bit before handing the path to the linker, otherwise MPV never loads and
+                // playback just sits in its initial paused state.
+                if (file.canWrite() && !file.setReadOnly()) throw new IOException("Unable to make " + file + " read-only");
+                System.load(file.getAbsolutePath());
+            }
             loadedAbi = abi;
             loaded = true;
             return true;
@@ -148,6 +156,9 @@ public final class MPVLib {
         try (InputStream in = assets.open(assetPath(abi, lib), AssetManager.ACCESS_STREAMING)) {
             long size = in.available();
             if (outFile.length() == size && size > 0) return;
+            // A previous run left the library read-only, which is what lets the linker accept it.
+            // Replacing it needs a delete first, since a read-only target cannot be truncated.
+            if (outFile.exists() && !outFile.delete()) throw new IOException("Unable to replace " + outFile);
             try (OutputStream out = new FileOutputStream(outFile)) {
                 byte[] buffer = new byte[64 * 1024];
                 int read;
