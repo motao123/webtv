@@ -140,7 +140,7 @@
 
 | 能力 | 说明 |
 | :-- | :-- |
-| 多源更新 | GitHub Release / 自建镜像 / CNB 多源切换 |
+| 多源更新 | 主线路失败时自动切换备用线路 |
 | 断点续传 | 中断保留进度，同源最多重试 3 次，耗尽后换源并按 HTTP Range 续传 |
 | 多重校验 | 体积 → SHA-256 → 包名 → versionCode/versionName → 签名指纹 |
 | 安装兜底 | 自动安装失败时导出 APK 到 Downloads 手动安装 |
@@ -158,9 +158,6 @@
 | :-- | :-- |
 | GitHub Releases（主） | <https://github.com/motao123/webtv/releases> |
 | 项目主页（下载页） | <https://motao123.github.io/webtv/> |
-| 自建镜像 | <https://pan.imotao.com/file/apk/> |
-| CNB 源码镜像（代码 · 评审） | <https://cnb.cool/code_free/webtv-coding> |
-| CNB APK 镜像（产物 · 宝塔拉取源） | <https://cnb.cool/code_free/webtv> |
 
 | 设备 | 完整版 | 精简版 |
 | :-- | :-- | :-- |
@@ -412,11 +409,9 @@ webtv/
 └── .cnb.yml                    CNB 侧 PR 评审（npc:go）与编译门禁
 ```
 
-> **双仓库架构**：GitHub `motao123/webtv` 是**唯一可写源**；CNB `code_free/webtv-coding` 是它同步来的**只读镜像**
-> （`cnb-source-mirror.yml`，全部分支 + 全部标签）。**改代码请在 GitHub 开分支 / 发 PR** —— 在 CNB 侧直接提交的改动
-> 不会被同步回来，且下一次镜像同步会把它拦下并告警（镜像只快进、不强制覆盖，不会静默生效）。
-> **APK 产物镜像**在 `code_free/webtv`，由发版流程重建，仓库里不需要任何源码。路径别改混：
-> **代码路径指向源码仓，产物路径（App 内置更新源、宝塔 `pull_apk.sh`）始终指向 `code_free/webtv`。**
+> **改代码请在 GitHub 开分支 / 发 PR**：`motao123/webtv` 是**唯一可写源**，其它位置只是由 `cnb-source-mirror.yml`
+> 自动同步来的**只读镜像**（只快进、不强制覆盖）。在镜像侧直接提交的改动不会被同步回来，下一次同步会拦下并告警，
+> 也不会静默生效。
 
 ---
 
@@ -471,7 +466,7 @@ webtv/
 | `pages.yml` | push → main | 部署 GitHub Pages 下载站 |
 | `epg-sync.yml` | 每 4 小时 | 同步 EPG 数据 |
 | `remote-relay.yml` | push / PR | 中转服务测试 |
-| `cnb-source-mirror.yml` | push → main / `v*` 标签 / 每日兜底 | 全分支全标签镜像到 CNB `webtv-coding`（只快进，遇到分叉显式失败） |
+| `cnb-source-mirror.yml` | push → main / `v*` 标签 / 每日兜底 | 全分支全标签镜像到只读镜像仓（只快进，遇到分叉显式失败） |
 | `.cnb.yml`（CNB 侧） | CNB 侧 PR / 评论 `@NPC` | PR 自动代码评审（`npc:go`）与轻量编译门禁 |
 
 > 发版前由 `scripts/bump_version.sh` 同步 README / Pages 的版本标记与下载链接，**改文案前先跑一次 `--dry-run`**，避免 preflight 失配。
@@ -520,8 +515,6 @@ v5.15.0 修复的已知问题——冷启动时若尚未拿到可用页面上下
 
 ```bash
 git clone https://github.com/motao123/webtv.git && cd webtv
-# 国内网络可改用 CNB 源码镜像（内容一致，由 cnb-source-mirror.yml 自动同步）
-# git clone https://cnb.cool/code_free/webtv-coding.git && cd webtv-coding
 
 git checkout -b fix/your-topic
 
