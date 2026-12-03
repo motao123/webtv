@@ -23,6 +23,7 @@ import androidx.media3.ui.PlayerView;
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.bean.Result;
 import com.fongmi.android.tv.player.PlayerManager;
+import com.fongmi.android.tv.player.PlaybackServiceRetentionPolicy;
 import com.fongmi.android.tv.player.engine.PlaySpec;
 import com.fongmi.android.tv.player.exo.ExoUtil;
 import com.fongmi.android.tv.service.PlaybackService;
@@ -269,10 +270,12 @@ public abstract class PlaybackActivity extends BaseActivity implements MediaCont
     private void releaseService(boolean owner) {
         mService.removePlayerCallback(mPlayerCallback);
         if (owner) mService.setNavigationCallback(null, null);
-        if (mService.hasExternalClient() || mService.hasPlayerCallback()) {
+        boolean external = mService.hasExternalClient();
+        boolean callback = mService.hasPlayerCallback();
+        if (external || callback) {
             if (owner) mService.suspend();
             mService.resetSessionActivity();
-        } else if (owner) {
+        } else if (PlaybackServiceRetentionPolicy.shouldShutdown(owner, external, callback, isChangingConfigurations())) {
             mService.shutdown();
         }
     }
