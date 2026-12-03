@@ -26,6 +26,7 @@ import com.github.catvod.utils.Util;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -144,8 +145,50 @@ public class SiteApi {
         }
     }
 
+    private static final int PLAYER_CACHE_MAX = 200;
+    private static final long PLAYER_CACHE_TTL_MS = 3 * 60 * 1000L;
+
+    private static final class CachedPlayer {
+
+        final String json;
+        final long at;
+
+        CachedPlayer(String json, long at) {
+            this.json = json;
+            this.at = at;
+        }
+    }
+
+    private static final Map<String, CachedPlayer> PLAYER_CACHE = Collections.synchronizedMap(new LinkedHashMap<String, CachedPlayer>(64, 0.75f, true) {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<String, CachedPlayer> eldest) {
+            return size() > PLAYER_CACHE_MAX;
+        }
+    });
+
     @NonNull
     public static Result playerContent(@NonNull String key, @NonNull String flag, @NonNull String id) throws Exception {
+        String cacheKey = key + "|" + flag + "|" + id;
+        CachedPlayer cached = PLAYER_CACHE.get(cacheKey);
+        if (cached != null && System.currentTimeMillis() - cached.at < PLAYER_CACHE_TTL_MS) {
+            Result hit = Result.fromJson(cached.json);
+            if (isUsable(hit)) {
+                SpiderDebug.log("player", "cache hit key=%s,flag=%s,id=%s", key, flag, id);
+                return hit;
+            }
+            PLAYER_CACHE.remove(cacheKey);
+        }
+        Result result = playerContentInternal(key, flag, id);
+        if (isUsable(result)) PLAYER_CACHE.put(cacheKey, new CachedPlayer(result.toString(), System.currentTimeMillis()));
+        return result;
+    }
+
+    private static boolean isUsable(Result result) {
+        return result != null && !result.hasMsg() && !TextUtils.isEmpty(result.getRealUrl());
+    }
+
+    @NonNull
+    private static Result playerContentInternal(@NonNull String key, @NonNull String flag, @NonNull String id) throws Exception {
         SpiderDebug.log("player", "key=%s,flag=%s,id=%s", key, flag, id);
         if (WebHomeInlineVodStore.KEY.equals(key)) return WebHomeInlineVodStore.player(flag, id);
         Site site = VodConfig.get().getSite(key);
