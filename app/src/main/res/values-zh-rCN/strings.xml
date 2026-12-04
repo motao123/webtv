@@ -602,7 +602,7 @@ WebHomeTV 是播放器壳子，不内置内容源，请使用合法配置。</st
 
     <!-- Hint -->
     <string name="copied">已复制</string>
-    <string name="debug_log_dialog_message">调试日志服务已启动。\n\n局域网地址：\n%1$s\n\n本机地址：\n%2$s\n\n电视端没有浏览器也没关系，请在同一局域网的电脑或手机浏览器中打开局域网地址。</string>
+    <string name="debug_log_dialog_message">调试日志服务已启动。\n\n局域网地址：\n%1$s\n\n本机地址：\n%2$s\n\n电视端没有浏览器也没关系，请在同一局域网的电脑或手机浏览器中打开局域网地址。\n\n地址中含临时 Token，请勿公开分享。</string>
     <string name="debug_log_open_browser">打开浏览器</string>
     <string name="debug_log_copy_url">复制地址</string>
     <string name="debug_log_no_browser">未找到可打开网页的应用，请使用局域网地址访问</string>

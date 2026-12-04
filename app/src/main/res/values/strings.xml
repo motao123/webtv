@@ -690,7 +690,7 @@ WebHomeTV is a player shell. It does not include content sources. Please use law
 
     <!-- Hint -->
     <string name="copied">Copied</string>
-    <string name="debug_log_dialog_message">Debug log service is running.\n\nLAN URL:\n%1$s\n\nLocal URL:\n%2$s\n\nIf this TV has no browser, open the LAN URL from a computer or phone on the same network.</string>
+    <string name="debug_log_dialog_message">Debug log service is running.\n\nLAN URL:\n%1$s\n\nLocal URL:\n%2$s\n\nIf this TV has no browser, open the LAN URL from a computer or phone on the same network.\n\nThe URL contains a temporary token — don\'t share it publicly.</string>
     <string name="debug_log_open_browser">Open browser</string>
     <string name="debug_log_copy_url">Copy URL</string>
     <string name="debug_log_no_browser">No browser app found. Use the LAN URL from another device.</string>
