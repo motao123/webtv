@@ -13,6 +13,6 @@ public class QuickJSContext {
     }
 
     public JSObject getGlobalObject() {
-        return new JSObject(ctx, ctx.getGlobalObject());
+        return new WrapperJSObject(ctx, ctx.getGlobalObject());
     }
 }

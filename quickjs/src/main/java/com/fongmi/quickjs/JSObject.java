@@ -1,27 +1,13 @@
 package com.fongmi.quickjs;
 
-import com.whl.quickjs.wrapper.JSArray;
+// Compat shim for spider jars built against the FongMi wrapper package.
+//
+// The jar binds its parser functions (pdfh/pdfa/pd/pdfl) with
+// `invoke-interface ... Lcom/fongmi/quickjs/JSObject;.setProperty(...)`, so this
+// type must stay an *interface*. Declaring it as a class makes that call throw
+// IncompatibleClassChangeError, the parsers silently never register, and drpy
+// then dies on "pdfh is not defined" — JS sites render a blank home (#16).
+public interface JSObject {
 
-public class JSObject {
-
-    private final com.whl.quickjs.wrapper.QuickJSContext ctx;
-    private final com.whl.quickjs.wrapper.JSObject object;
-
-    JSObject(com.whl.quickjs.wrapper.QuickJSContext ctx, com.whl.quickjs.wrapper.JSObject object) {
-        this.ctx = ctx;
-        this.object = object;
-    }
-
-    public void setProperty(String name, JSCallFunction function) {
-        object.setProperty(name, args -> convert(function.call(args)));
-    }
-
-    private Object convert(Object result) {
-        // The wrapper's JNI rejects Object[] returns, but jar parsers (pdfa/pdfl) use them.
-        if (!(result instanceof Object[])) return result;
-        Object[] items = (Object[]) result;
-        JSArray array = ctx.createNewJSArray();
-        for (int i = 0; i < items.length; i++) array.set(items[i], i);
-        return array;
-    }
+    void setProperty(String name, JSCallFunction function);
 }
