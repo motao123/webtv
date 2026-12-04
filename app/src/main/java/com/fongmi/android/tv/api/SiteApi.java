@@ -71,6 +71,9 @@ public class SiteApi {
             List<Vod> list = Result.fromJson(video).getList();
             if (!list.isEmpty()) result.setList(list);
             setTypes(site, result);
+            // A blank home page is the user-visible symptom of a spider that answered
+            // nothing; without this line the log only shows the empty payload.
+            if (result.getTypes().isEmpty() && result.getList().isEmpty()) SpiderDebug.log("home", "empty response key=%s msg=%s len=%d", site.getKey(), result.getMsg(), home == null ? 0 : home.length());
             return FamilyFilter.apply(result);
         } else if (site.getType() == 4) {
             ArrayMap<String, String> params = new ArrayMap<>();
