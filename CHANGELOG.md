@@ -1,5 +1,12 @@
 # Changelog
 
+## 5.17.12 — 修复部分源首页空白：jar 的解析函数一个都没绑上
+
+- **根因是兼容层把接口写成了类**：`com.github.catvod.js.Function` 在构造时把 `pdfh / pdfa / pd / pdfl` 注册到 JS 全局对象，方式是 `invoke-interface Lcom/fongmi/quickjs/JSObject;.setProperty(...)`。5.17.5 新增的兼容层把 `com.fongmi.quickjs.JSObject` 声明成了**类**，ART 对「对类发起接口调用」直接抛 `IncompatibleClassChangeError`，构造器在建好解析器之前就中断，四个函数一个都没注册；drpy 随后在模块加载阶段抛 `pdfh is not defined`，首页一片空白（#16）。现在按 jar 期望的形状改为**接口**，由 `WrapperJSObject` 委托给实际使用的 `com.whl.quickjs.wrapper` 对象（`Object[]` 仍转 `JSArray`）。
+- **证据**：对报告者源里的 `spider.jar` 执行 `dexdump`，可见 4 次 `invoke-interface ...JSObject;.setProperty:(Ljava/lang/String;Lcom/fongmi/quickjs/JSCallFunction;)V` 与 1 次 `invoke-virtual ...QuickJSContext;.getGlobalObject()`；jar 内并未自带这两个类，形状完全由宿主决定。
+- **调试日志页「Unauthorized」是本应用的 401，不是源站报错**：`/debug/` 属敏感路径，必须携带 token，而弹窗给出的地址与页面内链接都不带 token，在电脑浏览器打开只会得到一页 `Unauthorized`（#16 的复测截图正是如此，等于拿不到任何日志）。现在弹窗地址、页面内的刷新 / 下载 / 清空 / 开关、以及 1.5 秒轮询都带上 token，`enable/disable/clear` 的重定向同样保留。地址中含临时 token，请勿公开分享。
+- 首页返回空时新增一行显式日志：`home empty response key=… msg=… len=…`，下次复测能直接区分「源没返回内容」与「源抛异常」。
+
 ## 5.17.11 — 短剧切集：缓存解析结果（源自 #18）
 
 - 新增播放地址解析缓存：预取时写入，切集时直接命中，跳过 2~4 秒的 spider 取链。容量 LRU 200 条、TTL 3 分钟，只缓存成功结果（带 msg 或无可用地址的不缓存，失败可立即重试）。
