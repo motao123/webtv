@@ -2,10 +2,12 @@
 
 ## 5.17.12 — 修复部分源首页空白：jar 的解析函数一个都没绑上
 
-- **根因是兼容层把接口写成了类**：`com.github.catvod.js.Function` 在构造时把 `pdfh / pdfa / pd / pdfl` 注册到 JS 全局对象，方式是 `invoke-interface Lcom/fongmi/quickjs/JSObject;.setProperty(...)`。5.17.5 新增的兼容层把 `com.fongmi.quickjs.JSObject` 声明成了**类**，ART 对「对类发起接口调用」直接抛 `IncompatibleClassChangeError`，构造器在建好解析器之前就中断，四个函数一个都没注册；drpy 随后在模块加载阶段抛 `pdfh is not defined`，首页一片空白（#16）。现在按 jar 期望的形状改为**接口**，由 `WrapperJSObject` 委托给实际使用的 `com.whl.quickjs.wrapper` 对象（`Object[]` 仍转 `JSArray`）。
+- **根因一：兼容层把接口写成了类**。`com.github.catvod.js.Function` 在构造时把 `pdfh / pdfa / pd / pdfl` 注册到 JS 全局对象，方式是 `invoke-interface Lcom/fongmi/quickjs/JSObject;.setProperty(...)`。5.17.5 新增的兼容层把 `com.fongmi.quickjs.JSObject` 声明成了**类**，ART 对「对类发起接口调用」直接抛 `IncompatibleClassChangeError`，构造器在建好解析器之前就中断。现在按 jar 期望的形状改为**接口**，由 `WrapperJSObject` 委托给实际使用的 `com.whl.quickjs.wrapper` 对象（`Object[]` 仍转 `JSArray`）。
+- **根因二：发行版把兼容层的类名混淆掉了**。R8 会重命名「只有内部引用」的类，而 jar 按**字面类名**查找 `com.fongmi.quickjs.QuickJSContext / JSObject / JSCallFunction` 并按名调用 `getGlobalObject / setProperty / call`，重命名后一个都找不到：真机日志为 `NoClassDefFoundError: Failed resolution of: Lcom/fongmi/quickjs/QuickJSContext;`，随后 `'pdfh' is not defined`。debug 不混淆，所以只有发行版暴露——这也是 5.17.5 / 5.17.6 之后仍然空白的原因。已补 4 条 keep 规则。
 - **证据**：对报告者源里的 `spider.jar` 执行 `dexdump`，可见 4 次 `invoke-interface ...JSObject;.setProperty:(Ljava/lang/String;Lcom/fongmi/quickjs/JSCallFunction;)V` 与 1 次 `invoke-virtual ...QuickJSContext;.getGlobalObject()`；jar 内并未自带这两个类，形状完全由宿主决定。
 - **调试日志页「Unauthorized」是本应用的 401，不是源站报错**：`/debug/` 属敏感路径，必须携带 token，而弹窗给出的地址与页面内链接都不带 token，在电脑浏览器打开只会得到一页 `Unauthorized`（#16 的复测截图正是如此，等于拿不到任何日志）。现在弹窗地址、页面内的刷新 / 下载 / 清空 / 开关、以及 1.5 秒轮询都带上 token，`enable/disable/clear` 的重定向同样保留。地址中含临时 token，请勿公开分享。
 - 首页返回空时新增一行显式日志：`home empty response key=… msg=… len=…`，下次复测能直接区分「源没返回内容」与「源抛异常」。
+- 真机验证（OnePlus PKC110 / Android 17，覆盖安装发行包）：导入 `https://qist.wyfc.qzz.io/jsm.json` 后，修复前首页空白、日志停在 `pdfh is not defined`；修复后首页正常显示豆瓣榜单与评分，源站标题为「搜索 • 豆瓣」。
 
 ## 5.17.11 — 短剧切集：缓存解析结果（源自 #18）
 
