@@ -84,3 +84,14 @@
 # the MPV kernel never initialises, and playback sits in its initial paused state (issue #17).
 # Debug builds are not minified, which is why this only failed in releases.
 -keep class com.fongmi.android.tv.player.iso.** { *; }
+
+# Spider jars built for other FongMi wrappers look these types up by their literal
+# names (Lcom/fongmi/quickjs/QuickJSContext;, .../JSObject;, .../JSCallFunction;) and
+# call setProperty/getGlobalObject/call by name. R8 renames them, so a release build
+# resolves nothing: "NoClassDefFoundError: Failed resolution of:
+# Lcom/fongmi/quickjs/QuickJSContext;" and pdfh/pdfa/pd/pdfl never register (#16).
+# Kept as a whole because the jar's dex calls interface methods on JSObject.
+-keep class com.fongmi.quickjs.QuickJSContext { *; }
+-keep class com.fongmi.quickjs.WrapperJSObject { *; }
+-keep interface com.fongmi.quickjs.JSObject { *; }
+-keep interface com.fongmi.quickjs.JSCallFunction { *; }
