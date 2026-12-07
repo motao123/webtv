@@ -381,38 +381,6 @@ jobs:
             echo "- CNB APK mirror: force push failed (kept previous history)" >> "$GITHUB_STEP_SUMMARY"
           fi
 
-      - name: Sync TV source
-        if: startsWith(github.ref, 'refs/tags/v') && env.CNB_TOKEN != ''
-        continue-on-error: true
-        env:
-          CNB_TOKEN: ${{ secrets.CNB_TOKEN }}
-        run: |
-          rm -rf cnb-tv
-          if ! git clone --depth 1 "https://cnb:$CNB_TOKEN@cnb.cool/code_free/TV" cnb-tv 2>&1; then
-            echo "- CNB TV source: clone failed" >> "$GITHUB_STEP_SUMMARY"
-            exit 0
-          fi
-          cd cnb-tv
-          python3 - <<'PY'
-          import re
-          from pathlib import Path
-          path = Path('api.json')
-          text = path.read_text(encoding='utf-8')
-          pattern = r'\n\s*\{\s*"key":\s*"版本信息",\s*"name":\s*"版本｜信息",\s*"type":\s*3,\s*"api":\s*"csp_Market",\s*"searchable":\s*0,\s*"changeable":\s*0,\s*"indexs":\s*0,\s*"ext":\s*"https://pizazz\.s3\.bitiful\.net/single\.json"\s*\},'
-          text = re.sub(pattern, '', text, count=1)
-          path.write_text(text, encoding='utf-8')
-          PY
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add api.json
-          git diff --cached --quiet && { echo "- CNB TV source: no changes" >> "$GITHUB_STEP_SUMMARY"; exit 0; }
-          git commit -m "chore: sync TV source for ${{ github.ref_name }}"
-          if git push origin HEAD:master 2>&1; then
-            echo "- CNB TV source: synced" >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "- CNB TV source: push failed" >> "$GITHUB_STEP_SUMMARY"
-          fi
-
       - name: Upload APKs as workflow artifact
         if: always()
         uses: actions/upload-artifact@v4
