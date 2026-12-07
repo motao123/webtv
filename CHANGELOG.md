@@ -48,7 +48,7 @@
 
 ## 5.17.5 — 修复部分源首页空白与切换语言后首页仍英文
 
-- **JS 源首页空白（Issue #16）**：部分配置（如 qist/tvbox）的 `spider.jar` 中负责注入 `pdfh/pdfa/pd/pdfl` 解析函数的 `Function` 类，是按 FongMi 原版 `com.fongmi.quickjs` 包名编译的，而本 App 的 QuickJS wrapper 包名为 `com.whl.quickjs.wrapper`。两者不一致导致构造器匹配失败且被静默忽略，解析函数从未注入，drpy 引擎在模块加载阶段即因 `pdfh is not defined` 抛 `ReferenceError`，站点整体失效、首页空白（其他 App 的 wrapper 包名与 jar 一致故正常）。新增兼容层同时支持两种包名的 jar，并把 `pdfa/pdfl` 返回的 `Object[]` 转为 `JSArray`（wrapper JNI 不接受裸数组）；构造失败改为记日志，不再静默吞掉。
+- **JS 源首页空白（Issue #16）**：部分第三方配置的 `spider.jar` 中负责注入 `pdfh/pdfa/pd/pdfl` 解析函数的 `Function` 类，是按 FongMi 原版 `com.fongmi.quickjs` 包名编译的，而本 App 的 QuickJS wrapper 包名为 `com.whl.quickjs.wrapper`。两者不一致导致构造器匹配失败且被静默忽略，解析函数从未注入，drpy 引擎在模块加载阶段即因 `pdfh is not defined` 抛 `ReferenceError`，站点整体失效、首页空白（其他 App 的 wrapper 包名与 jar 一致故正常）。新增兼容层同时支持两种包名的 jar，并把 `pdfa/pdfl` 返回的 `Object[]` 转为 `JSArray`（wrapper JNI 不接受裸数组）；构造失败改为记日志，不再静默吞掉。
 - **切换语言后首页仍英文（Issue #15）**：切换语言只重建了界面 Activity，而首页功能按钮（直播/搜索等）与标题（历史/推荐）经 `ResUtil` 读取 Application 上下文，其语言在进程启动时就固定了。电视上从桌面「重启」App 并不会结束进程，所以这些文字一直英文，设置页则因混用两种来源呈「大部分中文」。现在切换语言会同步更新 Application 上下文的 locale，无需强行停止即可生效。
 
 ## 5.17.4 — 投屏覆盖「聚合解析中转」类片源
