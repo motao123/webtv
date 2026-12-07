@@ -4,7 +4,7 @@
 
 # WebHomeTV
 
-**自带配置源的 Android 影音播放器壳子**
+**不内置内容源的 Android 影音播放器壳子**
 
 手机 · 电视 · 同一套代码 · 不内置任何内容
 
@@ -42,7 +42,7 @@
 
 ## 项目简介
 
-**WebHomeTV** 是基于 **FongMi / CatVod** 生态增强维护的 Android 影音播放器壳子，包名 `com.fongmi.android.tv`。同一套代码同时产出**手机端**（mobile）与**电视端**（leanback）安装包，内容完全由用户自带。
+**WebHomeTV** 是基于 **FongMi / CatVod** 生态增强维护的 Android 影音播放器壳子，包名 `com.fongmi.android.tv`。同一套代码同时产出**手机端**（mobile）与**电视端**（leanback）安装包，内容与配置源完全由用户自带——本仓库不提供、不推荐、也不代为发布任何站源，源需要你自己准备。
 
 它解决的问题很具体：**让「自带配置」这件事更容易**——导入更稳、管理更清楚、多设备之间能迁移。
 
