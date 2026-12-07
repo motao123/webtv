@@ -7,7 +7,7 @@
 - **证据**：对报告者源里的 `spider.jar` 执行 `dexdump`，可见 4 次 `invoke-interface ...JSObject;.setProperty:(Ljava/lang/String;Lcom/fongmi/quickjs/JSCallFunction;)V` 与 1 次 `invoke-virtual ...QuickJSContext;.getGlobalObject()`；jar 内并未自带这两个类，形状完全由宿主决定。
 - **调试日志页「Unauthorized」是本应用的 401，不是源站报错**：`/debug/` 属敏感路径，必须携带 token，而弹窗给出的地址与页面内链接都不带 token，在电脑浏览器打开只会得到一页 `Unauthorized`（#16 的复测截图正是如此，等于拿不到任何日志）。现在弹窗地址、页面内的刷新 / 下载 / 清空 / 开关、以及 1.5 秒轮询都带上 token，`enable/disable/clear` 的重定向同样保留。地址中含临时 token，请勿公开分享。
 - 首页返回空时新增一行显式日志：`home empty response key=… msg=… len=…`，下次复测能直接区分「源没返回内容」与「源抛异常」。
-- 真机验证（OnePlus PKC110 / Android 17，覆盖安装发行包）：导入 `https://qist.wyfc.qzz.io/jsm.json` 后，修复前首页空白、日志停在 `pdfh is not defined`；修复后首页正常显示豆瓣榜单与评分，源站标题为「搜索 • 豆瓣」。
+- 真机验证（OnePlus PKC110 / Android 17，覆盖安装发行包）：用一份基于 drpy 的 JSON 配置复现，修复前首页空白、日志停在 `pdfh is not defined`；修复后同一配置首页正常渲染分组与条目。本仓库不内置也不推荐任何内容源，验证用配置不随包分发。
 
 ## 5.17.11 — 短剧切集：缓存解析结果（源自 #18）
 
