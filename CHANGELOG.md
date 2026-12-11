@@ -1,5 +1,20 @@
 # Changelog
 
+## 5.17.13 — 静态扫描修复 15 项：3 个高危、10 个中危、2 个低危
+
+本轮按静态扫描报告逐条落回源码核对，确认成立后修复。没有新增功能，全部是安全与健壮性。
+
+- **任意文件写入（高危）**：外部 `ContentProvider` 返回的 `DISPLAY_NAME` 曾被直接当作缓存文件名，名字写成 `../shared_prefs/x.xml` 就越出缓存目录；入口是导出的首页接收 `ACTION_VIEW` + `text/plain`。现在只取最后一段、去掉控制字符、限 128 字符，并要求规范化后的路径仍落在缓存根下。
+- **HLS 中转的 DNS 重绑定（高危）**：`/m3u8` 与 `/cast.ts` 先用地址检查解析一次，真正请求时 OkHttp 再解析一次且不过滤，TTL=0 的域名可让两次结果不同。两个客户端都装上过滤 DNS，与网页抓取、资源网关使用同一套解析，检查与连接看到同一个地址。
+- **`/parse` 反射型 XSS（高危）**：`jxs` / `url` 原先只做 JSON 转义，`<` 原样保留，而它位于 `<script>` 内的字符串字面量里，`</script>` 会直接闭合脚本块。现在 `<`、`>`、`&` 与 U+2028 / U+2029 一律输出 `\uXXXX`，响应声明 `charset=utf-8`。
+- **SSRF 判定补齐**：本地与保留地址表补上 IPv6 唯一本地 `fc00::/7`、IPv4-mapped 形式（`::ffff:127.0.0.1`）、`0.0.0.0/8`、`192.0.0.0/24`。字面地址判定改为不解析 DNS，`127.0.0.2`、`127.1`、`2130706433`、`0177.0.0.1`、`[::1]`、`localhost` 均按本地地址处理；域名重绑定交给连接期的过滤 DNS。
+- **解压炸弹**：登录态同步与本地压缩包解压不再信任 `ZipEntry.getSize()`——流式条目返回 `-1`，DEFLATE 的实际输出也不受声明大小约束。改为按真正解出的字节计数，超限即中止。
+- **路径前缀判定**：Git 云盘的安全路径检查从裸 `startsWith` 改为组件级前缀，`worktree-evil` 不会再被当成 `worktree` 的子路径。
+- **WebHome 桥**：`cache.get / set / del` 移入主帧令牌列表，非受信子帧不能再读写受信页面的缓存；扩展状态表上限 512 条，消息在入日志前压成单行。
+- **凭据不入日志**：RSA 私钥与明文、服务器 token 不再写进 logcat。
+- **`/debug/` 的 token**：仍走查询串（二维码与链接访问的前提），但改为进程内临时值，重启即失效；敏感路径即使来自回环也必须带 token，投屏与播放所需的回环地址保持免 token，两条通道互不影响。
+- 真机验证（OnePlus PKC110 / Android 17，同签名覆盖安装）：首页正常渲染、无类缺失；`/parse` 注入 `</script>` 后输出 `\u003c/script\u003e`；`/debug/logs` 无 token 与错误 token 均 401、带 token 200；`/m3u8` 公网播放列表正常重写、回环与私网目标返回 400。
+
 ## 5.17.12 — 修复部分源首页空白：jar 的解析函数一个都没绑上
 
 - **根因一：兼容层把接口写成了类**。`com.github.catvod.js.Function` 在构造时把 `pdfh / pdfa / pd / pdfl` 注册到 JS 全局对象，方式是 `invoke-interface Lcom/fongmi/quickjs/JSObject;.setProperty(...)`。5.17.5 新增的兼容层把 `com.fongmi.quickjs.JSObject` 声明成了**类**，ART 对「对类发起接口调用」直接抛 `IncompatibleClassChangeError`，构造器在建好解析器之前就中断。现在按 jar 期望的形状改为**接口**，由 `WrapperJSObject` 委托给实际使用的 `com.whl.quickjs.wrapper` 对象（`Object[]` 仍转 `JSArray`）。
