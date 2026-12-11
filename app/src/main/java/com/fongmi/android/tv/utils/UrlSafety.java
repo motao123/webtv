@@ -1,7 +1,5 @@
 package com.fongmi.android.tv.utils;
 
-import android.text.TextUtils;
-
 import java.net.Inet4Address;
 import java.net.Inet6Address;
 import java.net.InetAddress;
@@ -20,7 +18,7 @@ public class UrlSafety {
     }
 
     public static boolean isSafeHttpUrl(String url) {
-        if (TextUtils.isEmpty(url)) return false;
+        if (url == null || url.isEmpty()) return false;
         String scheme;
         String host;
         try {
@@ -38,6 +36,44 @@ public class UrlSafety {
         } catch (Throwable e) {
             return false;
         }
+    }
+
+    /**
+     * True when the host is a literal address inside a blocked range.
+     *
+     * <p>No DNS is performed, so this is safe on hot paths and in unit tests, and it catches the
+     * spellings that a string comparison misses: {@code 127.0.0.2}, {@code 0.0.0.0},
+     * {@code 127.1}, {@code 2130706433}, {@code 0177.0.0.1}, {@code [::1]}. Rebinding through a
+     * real hostname is a different problem and is handled at connection time by
+     * {@link FilteringDns}.</p>
+     */
+    public static boolean isBlockedHostLiteral(String host) {
+        if (host == null) return true;
+        String value = host.trim();
+        if (value.startsWith("[") && value.endsWith("]")) value = value.substring(1, value.length() - 1);
+        if (value.isEmpty()) return true;
+        if (isLoopbackName(value)) return true;
+        if (!isIpLiteral(value)) return false;
+        try {
+            for (InetAddress address : InetAddress.getAllByName(value)) if (isBlockedAddress(address)) return true;
+            return false;
+        } catch (Throwable e) {
+            // Unparseable numeric forms are refused rather than treated as a public host.
+            return true;
+        }
+    }
+
+    private static boolean isLoopbackName(String value) {
+        String name = value.toLowerCase(java.util.Locale.ROOT);
+        return "localhost".equals(name) || name.endsWith(".localhost");
+    }
+
+    private static boolean isIpLiteral(String value) {
+        if (value.indexOf(':') >= 0) return true;
+        String[] parts = value.split("\\.", -1);
+        if (parts.length == 0 || parts.length > 4) return false;
+        for (String part : parts) if (!part.matches("(?i)0x[0-9a-f]+|[0-9]+")) return false;
+        return true;
     }
 
     /**
@@ -91,7 +127,7 @@ public class UrlSafety {
      * (cloud metadata 169.254.169.254) targets remain blocked.
      */
     public static boolean isSafeMediaUrl(String url) {
-        if (TextUtils.isEmpty(url)) return false;
+        if (url == null || url.isEmpty()) return false;
         String scheme;
         String host;
         try {
@@ -120,7 +156,7 @@ public class UrlSafety {
      * outside the credentialed CORS whitelist.
      */
     public static boolean isLoopbackOrigin(String origin, int proxyPort) {
-        if (TextUtils.isEmpty(origin) || "null".equals(origin)) return false;
+        if (origin == null || origin.isEmpty() || "null".equals(origin)) return false;
         try {
             URI uri = URI.create(origin);
             String host = uri.getHost();

@@ -61,6 +61,7 @@ public final class PanNetworkDiagnosticRunner {
     public PanNetworkDiagnosticRunner() {
         client = new OkHttpClient.Builder()
                 .proxy(Proxy.NO_PROXY)
+                .dns(new com.fongmi.android.tv.utils.FilteringDns())
                 .connectTimeout(CONNECT_TIMEOUT_SECONDS, TimeUnit.SECONDS)
                 .readTimeout(READ_TIMEOUT_SECONDS, TimeUnit.SECONDS)
                 .connectionPool(new ConnectionPool(0, 1, TimeUnit.MILLISECONDS))

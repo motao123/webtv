@@ -118,11 +118,13 @@ public final class PanEndpointParser {
      *
      * <p>String comparison against three loopback spellings is not a guard: {@code 127.0.0.2},
      * {@code 0.0.0.0}, {@code [::1]}, {@code 2130706433} and {@code 0177.0.0.1} all reach the
-     * device or the LAN. Delegate to the shared resolver-based check so the diagnostic runner
-     * cannot be pointed at internal services.</p>
+     * device or the LAN. The check is literal-only and never resolves DNS, so it stays
+     * deterministic; {@code PanNetworkDiagnosticRunner} uses {@code FilteringDns} for the
+     * hostname case.</p>
      */
     private static boolean isRemoteHttp(String value) {
-        return UrlSafety.isSafeHttpUrl(value);
+        if (!isHttp(value)) return false;
+        return !UrlSafety.isBlockedHostLiteral(host(value));
     }
 
     private static String host(String value) {
