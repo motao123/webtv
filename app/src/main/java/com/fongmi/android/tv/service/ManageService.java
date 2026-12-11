@@ -194,7 +194,9 @@ public class ManageService extends Service {
         acquireLocks();
         App.removeCallbacks(checker);
         App.post(checker, CHECK_INTERVAL);
-        SpiderDebug.log("server", "manage service started url=%s lan=%s ip=%s batteryOptimized=%s wake=%s wifi=%s", getLocalUrl(), getLanUrl(), Util.getIp(), !isIgnoringBatteryOptimizations(this), isWakeLockHeld(), isWifiLockHeld());
+        // Addresses are logged without the token: the debug log is readable from a browser on the
+        // LAN, and this token is the only thing protecting the management API.
+        SpiderDebug.log("server", "manage service started url=%s lan=%s ip=%s batteryOptimized=%s wake=%s wifi=%s", Server.get().getAddress(true) + PATH, getDisplayUrl(), Util.getIp(), !isIgnoringBatteryOptimizations(this), isWakeLockHeld(), isWifiLockHeld());
     }
 
     @Override

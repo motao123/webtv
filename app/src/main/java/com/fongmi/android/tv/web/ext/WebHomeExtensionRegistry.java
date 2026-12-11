@@ -34,6 +34,10 @@ public class WebHomeExtensionRegistry {
     private static final String PREF_ENABLED = "web_home_ext_enabled_";
     private static final int SITE_ORDER_BASE = 10000;
     private static final int USER_ORDER_BASE = 20000;
+    /** Ceiling for retained per-extension states; ids come from an untrusted bridge call. */
+    private static final int MAX_STATES = 512;
+    private static final int MAX_LOG_CHARS = 200;
+    private static final int MAX_ID_CHARS = 64;
 
     private final Map<String, List<WebHomeExtension>> ready;
     private final Map<String, WebHomeExtension> installed;
@@ -193,6 +197,8 @@ public class WebHomeExtensionRegistry {
         String id = "";
         if (payload != null && payload.has("data") && payload.get("data").isJsonObject()) id = safeString(payload.getAsJsonObject("data"), "id");
         if (TextUtils.isEmpty(id)) id = payload == null ? "" : safeString(payload, "id");
+        message = oneLine(message, MAX_LOG_CHARS);
+        id = oneLine(id, MAX_ID_CHARS);
         if (TextUtils.isEmpty(id)) {
             event("script " + message);
             return;
@@ -201,6 +207,23 @@ public class WebHomeExtensionRegistry {
         state.lastLog = message;
         state.lastLogAt = System.currentTimeMillis();
         event("script " + id + " " + message);
+    }
+
+    /**
+     * Collapses a bridge-supplied string to a single bounded line.
+     *
+     * <p>Script messages and ids end up in the diagnostic event list, which is presented as one
+     * entry per line; an embedded CR/LF would forge entries, and an unbounded value would bloat
+     * every retained state.</p>
+     */
+    private static String oneLine(String value, int max) {
+        if (value == null) return "";
+        StringBuilder out = new StringBuilder(Math.min(value.length(), max));
+        for (int i = 0; i < value.length() && out.length() < max; i++) {
+            char c = value.charAt(i);
+            out.append(Character.isISOControl(c) ? ' ' : c);
+        }
+        return out.toString();
     }
 
     private List<WebHomeExtension> load(Site site) {
@@ -504,6 +527,11 @@ public class WebHomeExtensionRegistry {
     }
 
     private State state(String id) {
+        State existing = states.get(id);
+        if (existing != null) return existing;
+        // The id comes from a bridge call any frame can make; without a ceiling a page could grow
+        // this map without bound. Past the limit the state is transient instead of retained.
+        if (states.size() >= MAX_STATES) return new State(id);
         return states.computeIfAbsent(id, State::new);
     }
 

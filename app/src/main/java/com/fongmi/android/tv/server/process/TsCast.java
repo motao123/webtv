@@ -4,6 +4,7 @@ import android.text.TextUtils;
 
 import com.fongmi.android.tv.server.Nano;
 import com.fongmi.android.tv.server.impl.Process;
+import com.fongmi.android.tv.utils.FilteringDns;
 import com.fongmi.android.tv.utils.UrlSafety;
 import com.github.catvod.crawler.SpiderDebug;
 import com.github.catvod.net.OkHttp;
@@ -46,7 +47,8 @@ public class TsCast implements Process {
     private static final int MAX_REDIRECTS = 5;
     /** HLS sync byte. Verified instead of trusting URL suffixes: relays serve extension-less segments. */
     private static final int TS_SYNC = 0x47;
-    private static final OkHttpClient CLIENT = OkHttp.player().newBuilder()
+    /** Same reasoning as the /m3u8 relay: the pre-flight check resolves once, FilteringDns resolves at connect. */
+    private static final OkHttpClient CLIENT = OkHttp.player().newBuilder().dns(new FilteringDns())
             .followRedirects(false).followSslRedirects(false).build();
     private static final ConcurrentHashMap<String, byte[]> KEYS = new ConcurrentHashMap<>();
 

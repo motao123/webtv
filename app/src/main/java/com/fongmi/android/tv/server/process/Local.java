@@ -14,6 +14,7 @@ import com.google.gson.JsonObject;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.URLDecoder;
@@ -211,17 +212,32 @@ public class Local implements Process {
             long totalSize = 0;
             for (ZipEntry entry : java.util.Collections.list(zipFile.entries())) {
                 if (++count > MAX_UNZIP_ENTRIES) throw new IOException("Too many entries in zip archive");
-                long size = entry.getSize();
-                if (size > MAX_UNZIP_ENTRY_SIZE) throw new IOException("Entry too large: " + entry.getName());
-                if (size > 0 && (totalSize += size) > MAX_UNZIP_TOTAL_SIZE) throw new IOException("Total uncompressed size too large");
                 if (entry.isDirectory()) {
                     safeFile(new File(dir, entry.getName())).mkdirs();
                     continue;
                 }
                 File out = safeFile(new File(dir, entry.getName()));
-                Path.copy(zipFile.getInputStream(entry), out);
+                // getSize() is only a hint: a streaming entry reports -1 and DEFLATE output is not
+                // bounded by the declared value, so the cap must count the bytes actually inflated.
+                long limit = Math.min(MAX_UNZIP_ENTRY_SIZE, MAX_UNZIP_TOTAL_SIZE - totalSize);
+                totalSize += copyBounded(zipFile.getInputStream(entry), out, limit);
             }
         }
+    }
+
+    private long copyBounded(InputStream in, File out, long limit) throws IOException {
+        if (limit <= 0) throw new IOException("Total uncompressed size too large");
+        long written = 0;
+        byte[] buffer = new byte[16384];
+        try (InputStream input = in; FileOutputStream output = new FileOutputStream(Path.create(out))) {
+            int read;
+            while ((read = input.read(buffer)) != -1) {
+                written += read;
+                if (written > limit) throw new IOException("Uncompressed entry too large: " + out.getName());
+                output.write(buffer, 0, read);
+            }
+        }
+        return written;
     }
 
     private void skip(InputStream is, long bytesToSkip) throws IOException {

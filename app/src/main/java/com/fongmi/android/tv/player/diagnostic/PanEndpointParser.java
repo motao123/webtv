@@ -1,5 +1,6 @@
 package com.fongmi.android.tv.player.diagnostic;
 
+import com.fongmi.android.tv.utils.UrlSafety;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -112,10 +113,16 @@ public final class PanEndpointParser {
         }
     }
 
+    /**
+     * Decides whether the address in a playback URL may be used as a direct upstream endpoint.
+     *
+     * <p>String comparison against three loopback spellings is not a guard: {@code 127.0.0.2},
+     * {@code 0.0.0.0}, {@code [::1]}, {@code 2130706433} and {@code 0177.0.0.1} all reach the
+     * device or the LAN. Delegate to the shared resolver-based check so the diagnostic runner
+     * cannot be pointed at internal services.</p>
+     */
     private static boolean isRemoteHttp(String value) {
-        if (!isHttp(value)) return false;
-        String host = host(value);
-        return !(host.equals("127.0.0.1") || host.equals("localhost") || host.equals("::1"));
+        return UrlSafety.isSafeHttpUrl(value);
     }
 
     private static String host(String value) {

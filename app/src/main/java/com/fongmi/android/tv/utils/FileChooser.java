@@ -151,9 +151,40 @@ public class FileChooser {
             InputStream is = context.getContentResolver().openInputStream(uri);
             if (is == null) return null;
             int column = cursor.getColumnIndexOrThrow(projection[0]);
-            File file = Path.cache(cursor.getString(column));
+            File file = cacheFile(cursor.getString(column));
+            if (file == null) return null;
             Path.copy(is, file);
             return file.getAbsolutePath();
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    /**
+     * Resolves a provider-supplied display name to a file directly inside the cache dir.
+     *
+     * <p>The name comes from a ContentProvider that the caller may control entirely, so it is
+     * never treated as a path: only the last component survives, and the canonical result must
+     * still sit under the cache root. Without this a name like {@code ../shared_prefs/x.xml}
+     * escapes into the app's private directories.</p>
+     */
+    private static File cacheFile(String displayName) {
+        if (displayName == null) return null;
+        String name = new File(displayName.trim()).getName();
+        if (name.isEmpty() || ".".equals(name) || "..".equals(name)) return null;
+        StringBuilder clean = new StringBuilder(name.length());
+        for (int i = 0; i < name.length() && clean.length() < 128; i++) {
+            char c = name.charAt(i);
+            if (!Character.isISOControl(c)) clean.append(c);
+        }
+        if (clean.length() == 0) return null;
+        File dir = Path.cache();
+        File file = new File(dir, clean.toString());
+        try {
+            String root = dir.getCanonicalPath();
+            String path = file.getCanonicalPath();
+            if (!path.startsWith(root + File.separator)) return null;
+            return path.equals(root) ? null : file;
         } catch (Exception e) {
             return null;
         }

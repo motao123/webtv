@@ -30,7 +30,7 @@ public final class ManagePageDialog {
         ManageService.start(activity);
         String localUrl = ManageService.getLocalUrl();
         String lanUrl = ManageService.getLanUrl();
-        SpiderDebug.log("server", "manage page ready url=%s lan=%s", localUrl, lanUrl);
+        SpiderDebug.log("server", "manage page ready url=%s lan=%s", mask(localUrl), mask(lanUrl));
         String message = activity.getString(R.string.manage_page_dialog_message, lanUrl, localUrl);
         AlertDialog dialog = new MaterialAlertDialogBuilder(activity)
                 .setTitle(R.string.setting_manage_page)
@@ -45,6 +45,11 @@ public final class ManagePageDialog {
             dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setOnClickListener(v -> { ManageService.stop(activity); dialog.dismiss(); });
         });
         dialog.show();
+    }
+
+    /** Keeps the URL in the log useful while removing the server token, which is the whole credential. */
+    private static String mask(String url) {
+        return url == null ? "" : url.replaceAll("([?&])token=[^&]*", "$1token=***");
     }
 
     private static void open(FragmentActivity activity, String url) {

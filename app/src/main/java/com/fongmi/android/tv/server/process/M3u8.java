@@ -6,6 +6,7 @@ import com.fongmi.android.tv.server.Nano;
 import com.fongmi.android.tv.server.Server;
 import com.fongmi.android.tv.server.ServerAuth;
 import com.fongmi.android.tv.server.impl.Process;
+import com.fongmi.android.tv.utils.FilteringDns;
 import com.fongmi.android.tv.utils.UrlSafety;
 import com.github.catvod.crawler.SpiderDebug;
 import com.github.catvod.net.OkHttp;
@@ -50,9 +51,14 @@ public class M3u8 implements Process {
     /**
      * Redirects are followed by hand so every hop can be re-validated; see {@link #executeChecked}.
      * The client therefore must not follow them itself.
+     *
+     * <p>{@link FilteringDns} is mandatory here: checking the target with {@link UrlSafety} only
+     * resolves the host once, while the connection resolves it again. A TTL=0 record can answer
+     * the check with a public address and the connection with 127.0.0.1, so the guarded client is
+     * what actually closes the rebinding window.</p>
      */
     private static final int MAX_REDIRECTS = 5;
-    private static final OkHttpClient CLIENT = OkHttp.player().newBuilder().followRedirects(false).followSslRedirects(false).build();
+    private static final OkHttpClient CLIENT = OkHttp.player().newBuilder().dns(new FilteringDns()).followRedirects(false).followSslRedirects(false).build();
     private static final String MIME_M3U8 = "application/vnd.apple.mpegurl; charset=utf-8";
     /** Bytes pulled from the response head to classify it by content, not by MIME or suffix. */
     private static final int SNIFF_BYTES = 512;

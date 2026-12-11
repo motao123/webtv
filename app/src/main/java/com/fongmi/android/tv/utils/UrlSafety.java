@@ -44,21 +44,45 @@ public class UrlSafety {
      * True for addresses that outbound proxies must never connect to: loopback, link-local,
      * site-local (LAN), plus the CGNAT 100.64.0.0/10, benchmark/fake-ip 198.18.0.0/15 and
      * well-known NAT64 64:ff9b::/96 ranges that plain InetAddress flags miss.
+     *
+     * <p>IPv6 unique-local (fc00::/7) and IPv4-mapped IPv6 (::ffff:127.0.0.1) are covered
+     * explicitly as well: {@link InetAddress#isSiteLocalAddress()} only knows the deprecated
+     * fec0::/10, and a mapped loopback address does not report itself as loopback.</p>
      */
     public static boolean isBlockedAddress(InetAddress address) {
+        if (address == null) return true;
         if (address.isAnyLocalAddress() || address.isLoopbackAddress() || address.isLinkLocalAddress() || address.isSiteLocalAddress()) return true;
-        if (address instanceof Inet4Address) {
-            byte[] bytes = address.getAddress();
-            int first = bytes[0] & 0xff;
-            int second = bytes[1] & 0xff;
-            if (first == 100 && second >= 64 && second <= 127) return true;
-            return first == 198 && (second == 18 || second == 19);
-        }
+        byte[] bytes = address.getAddress();
+        if (address instanceof Inet4Address) return isBlockedV4(bytes, 0);
         if (address instanceof Inet6Address) {
-            byte[] bytes = address.getAddress();
+            if (isMappedV4(bytes)) return isBlockedV4(bytes, 12);
+            int first = bytes[0] & 0xff;
+            if ((first & 0xfe) == 0xfc) return true;
             return bytes[0] == 0 && bytes[1] == 0x64 && bytes[2] == (byte) 0xff && bytes[3] == (byte) 0x9b;
         }
-        return false;
+        return true;
+    }
+
+    private static boolean isMappedV4(byte[] bytes) {
+        for (int i = 0; i < 10; i++) if (bytes[i] != 0) return false;
+        return bytes[10] == (byte) 0xff && bytes[11] == (byte) 0xff;
+    }
+
+    private static boolean isBlockedV4(byte[] bytes, int offset) {
+        int a = bytes[offset] & 0xff;
+        int b = bytes[offset + 1] & 0xff;
+        int c = bytes[offset + 2] & 0xff;
+        if (a == 0 || a == 10 || a == 127) return true;
+        if (a == 169 && b == 254) return true;
+        if (a == 172 && b >= 16 && b <= 31) return true;
+        if (a == 192 && b == 168) return true;
+        if (a == 100 && b >= 64 && b <= 127) return true;
+        if (a == 198 && (b == 18 || b == 19)) return true;
+        if (a == 198 && b == 51 && c == 100) return true;
+        if (a == 192 && b == 0 && c == 0) return true;
+        if (a == 192 && b == 88 && c == 99) return true;
+        if (a == 203 && b == 0 && c == 113) return true;
+        return a >= 240;
     }
 
     /**

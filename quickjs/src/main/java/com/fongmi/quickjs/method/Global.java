@@ -146,7 +146,9 @@ public class Global {
     @JSMethod
     public String rsaX(String mode, boolean pub, boolean encrypt, String input, boolean inBase64, String key, boolean outBase64) {
         String result = Crypto.rsa(mode, pub, encrypt, input, inBase64, key, outBase64);
-        Logger.t("rsaX").d("mode:%s\npub:%s\nencrypt:%s\ninBase64:%s\noutBase64:%s\nkey:\n%s\ninput:\n%s\nresult:\n%s", mode, pub, encrypt, inBase64, outBase64, key, input, result);
+        // Never log the key or the plaintext: this bridge is used with private keys, and logcat is
+        // readable by adb and by the app's debug log viewer. Lengths are enough to debug.
+        Logger.t("rsaX").d("mode:%s pub:%s encrypt:%s inBase64:%s outBase64:%s keyLen:%d inputLen:%d resultLen:%d", mode, pub, encrypt, inBase64, outBase64, key == null ? 0 : key.length(), input == null ? 0 : input.length(), result == null ? 0 : result.length());
         return result;
     }
 

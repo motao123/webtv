@@ -157,7 +157,11 @@ public class JGitDriveEngine implements GitDriveEngine {
         try {
             File file = new File(root, path.replace('\\', '/')).getCanonicalFile();
             File canonicalRoot = root.getCanonicalFile();
-            if (!file.getPath().startsWith(canonicalRoot.getPath())) throw new GitCloudException("文件路径不安全");
+            String rootPath = canonicalRoot.getPath();
+            String filePath = file.getPath();
+            // Component-level check: a plain startsWith would accept a sibling directory whose
+            // name merely begins with the root's name (e.g. worktree vs worktree-evil).
+            if (!filePath.equals(rootPath) && !filePath.startsWith(rootPath + File.separator)) throw new GitCloudException("文件路径不安全");
             return file;
         } catch (GitCloudException e) {
             throw e;

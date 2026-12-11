@@ -46,7 +46,7 @@ public class HomeWebBridge {
     private static final int INLINE_LIMIT = 12000;
     private static final int CHUNK_SIZE = 60000;
     private static final int DIAG_LIMIT = 80;
-    private static final List<String> MAIN_FRAME_ONLY = List.of("app.history", "site.info", "config.info", "device.info");
+    private static final List<String> MAIN_FRAME_ONLY = List.of("app.history", "site.info", "config.info", "device.info", "cache.get", "cache.set", "cache.del");
     private static final Map<String, Integer> CALL_COUNTS = new ConcurrentHashMap<>();
     private static final List<String> EVENTS = Collections.synchronizedList(new ArrayList<>());
 

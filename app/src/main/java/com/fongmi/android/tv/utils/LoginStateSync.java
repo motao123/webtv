@@ -386,7 +386,10 @@ public class LoginStateSync {
                     continue;
                 }
                 if (GIT_CLOUD_TOKENS_ENTRY.equals(path)) {
-                    int restored = restoreGitCloudTokens(readEntry(zis, buffer));
+                    byte[] data = readEntry(zis, buffer);
+                    total += data.length;
+                    if (total > RESTORE_MAX_TOTAL) throw new IOException("Login state archive exceeds restore limit");
+                    int restored = restoreGitCloudTokens(data);
                     if (restored > 0) count++;
                     zis.closeEntry();
                     continue;
@@ -396,7 +399,10 @@ public class LoginStateSync {
                     continue;
                 }
                 if (isSharedPrefsPath(path)) {
-                    int restored = restoreSharedPrefs(path, readEntry(zis, buffer));
+                    byte[] data = readEntry(zis, buffer);
+                    total += data.length;
+                    if (total > RESTORE_MAX_TOTAL) throw new IOException("Login state archive exceeds restore limit");
+                    int restored = restoreSharedPrefs(path, data);
                     if (restored > 0) count++;
                     zis.closeEntry();
                     continue;
@@ -1143,10 +1149,21 @@ public class LoginStateSync {
         return size;
     }
 
+    /**
+     * Reads one entry fully into memory, refusing anything above {@link #MAX_SYNC_FILE_SIZE}.
+     *
+     * <p>The bound cannot come from {@link ZipEntry#getSize()}: a streaming entry written with a
+     * data descriptor reports -1, and a DEFLATE entry's real output is not constrained by its
+     * declared size. Counting the bytes actually inflated is the only reliable cap, without it a
+     * few-KB archive that inflates to gigabytes exhausts the heap.</p>
+     */
     private static byte[] readEntry(ZipInputStream zis, byte[] buffer) throws IOException {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         int read;
-        while ((read = zis.read(buffer)) != -1) out.write(buffer, 0, read);
+        while ((read = zis.read(buffer)) != -1) {
+            if (out.size() + read > MAX_SYNC_FILE_SIZE) throw new IOException("Login state entry exceeds size limit");
+            out.write(buffer, 0, read);
+        }
         return out.toByteArray();
     }
 
