@@ -278,7 +278,7 @@ public class M3u8 implements Process {
         StringBuilder path = new StringBuilder("/m3u8?url=").append(URLEncoder.encode(target, StandardCharsets.UTF_8));
         if (!TextUtils.isEmpty(id)) path.append('&').append(PARAM_ID).append('=').append(id);
         if (!lan) return Server.get().getAddress(path.toString());
-        return ServerAuth.withToken(Server.get().getAddress(false) + path);
+        return Server.get().getAddress(false) + path;
     }
 
     private boolean isPlaylist(String url, MediaType type) {

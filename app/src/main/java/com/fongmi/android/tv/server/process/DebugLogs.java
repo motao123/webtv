@@ -27,15 +27,15 @@ public class DebugLogs implements Process {
     public Response doResponse(IHTTPSession session, String url, Map<String, String> files) {
         if (url.startsWith("/debug/enable")) {
             Setting.putDebugLog(true);
-            return noCache(NanoHTTPD.newFixedLengthResponse(Response.Status.REDIRECT, NanoHTTPD.MIME_HTML, ""), ServerAuth.withToken("/debug/logs"));
+            return noCache(NanoHTTPD.newFixedLengthResponse(Response.Status.REDIRECT, NanoHTTPD.MIME_HTML, ""), "/debug/logs");
         }
         if (url.startsWith("/debug/disable")) {
             Setting.putDebugLog(false);
-            return noCache(NanoHTTPD.newFixedLengthResponse(Response.Status.REDIRECT, NanoHTTPD.MIME_HTML, ""), ServerAuth.withToken("/debug/logs"));
+            return noCache(NanoHTTPD.newFixedLengthResponse(Response.Status.REDIRECT, NanoHTTPD.MIME_HTML, ""), "/debug/logs");
         }
         if (url.startsWith("/debug/clear")) {
             DebugLogStore.clear();
-            return noCache(NanoHTTPD.newFixedLengthResponse(Response.Status.REDIRECT, NanoHTTPD.MIME_HTML, ""), ServerAuth.withToken("/debug/logs"));
+            return noCache(NanoHTTPD.newFixedLengthResponse(Response.Status.REDIRECT, NanoHTTPD.MIME_HTML, ""), "/debug/logs");
         }
         if (url.startsWith("/debug/stream")) return stream(session);
         if (url.startsWith("/debug/logs.txt")) return download();
@@ -111,7 +111,7 @@ public class DebugLogs implements Process {
     }
 
     private String scriptEnhanced() {
-        return "const TK=(new URLSearchParams(location.search).get('token')||''),AUTH=TK?'&token='+encodeURIComponent(TK):'';const rawEl=document.getElementById('raw'),logs=document.getElementById('logs'),meta=document.getElementById('meta'),summary=document.getElementById('summary'),filter=document.getElementById('filter'),simple=document.getElementById('simple'),pause=document.getElementById('pause'),download=document.getElementById('download');"
+        return "const AUTH='';const rawEl=document.getElementById('raw'),logs=document.getElementById('logs'),meta=document.getElementById('meta'),summary=document.getElementById('summary'),filter=document.getElementById('filter'),simple=document.getElementById('simple'),pause=document.getElementById('pause'),download=document.getElementById('download');"
                 + "let raw=rawEl.textContent,mode='all',paused=false,stick=true,lastVersion=Number(meta.dataset.version||0);simple.checked=false;document.body.classList.remove('simple');addEventListener('scroll',()=>{stick=(innerHeight+scrollY)>=(document.body.scrollHeight-80)});"
                 + "document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{document.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));b.classList.add('on');mode=b.dataset.mode;render()});filter.oninput=render;simple.onchange=()=>{document.body.classList.toggle('simple',simple.checked);render()};pause.onclick=()=>{paused=!paused;pause.textContent=paused?'继续':'暂停';pause.classList.toggle('on',paused)};"
                 + "download.onclick=()=>{paused=true;pause.textContent='继续';pause.classList.add('on')};"
@@ -149,7 +149,7 @@ public class DebugLogs implements Process {
     }
 
     private String url(String path) {
-        return ServerAuth.withToken(path);
+        return path;
     }
 
     private String json(String text) {

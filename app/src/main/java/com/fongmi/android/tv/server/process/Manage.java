@@ -116,12 +116,9 @@ public class Manage implements Process {
     }
 
     private Response security(Map<String, String> params) {
-        String mode = params.get("ipMode");
-        if (!TextUtils.isEmpty(mode)) ServerAuth.setIpMode(mode);
-        if (bool(params.get("resetToken"), false)) ServerAuth.resetToken();
+        // The local server carries no access-control layer any more, so there is no IP allow-list
+        // or token to report. The endpoint survives because the manage page polls it for liveness.
         JsonObject object = new JsonObject();
-        object.addProperty("tokenPreview", ServerAuth.tokenPreview());
-        object.addProperty("ipMode", ServerAuth.ipMode());
         object.addProperty("time", System.currentTimeMillis());
         return json(object);
     }
