@@ -4,6 +4,8 @@ import com.fongmi.android.tv.server.Server;
 import com.fongmi.android.tv.server.ServerAuth;
 import com.fongmi.android.tv.server.process.M3u8;
 import com.fongmi.android.tv.server.process.TsCast;
+import com.fongmi.android.tv.utils.CastUrl;
+import com.github.catvod.Proxy;
 import com.github.catvod.utils.Path;
 import com.github.catvod.utils.Util;
 
@@ -20,6 +22,10 @@ public record CastVideo(String name, String url, long position, Map<String, Stri
         // directly) works fine.
         if (url.startsWith("file")) url = ServerAuth.withToken(Server.get().getAddress() + "/" + url.replace(Path.rootPath(), "").replace("://", ""));
         if (url.contains("127.0.0.1")) url = url.replace("127.0.0.1", Util.getIp());
+        // Loopback play URLs (/tvbus, proxy://, /cache, /media, /image/) are allowed without a
+        // token in-app, but the renderer reaches them over the LAN, where every one of them is
+        // token-protected. Without this the television gets a 401 and never leaves "loading".
+        if (CastUrl.needsToken(url, Proxy.getPort(), Util.getIp())) url = ServerAuth.withToken(url);
     }
 
     /**
